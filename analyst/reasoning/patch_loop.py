@@ -328,6 +328,8 @@ def verify_and_patch(
     bus=None,
     breaker: Optional[CircuitBreaker] = None,
     on_fallback: Optional[Callable[[FallbackOutcome], None]] = None,
+    llm_mode: str = "live",
+    use_cache: bool = False,
 ) -> PatchVerificationResult:
     """Run the propose -> act -> observe -> decide loop for one finding."""
     if getattr(finding, "already_resolved", False):
@@ -342,7 +344,7 @@ def verify_and_patch(
     for attempt_num in range(1, MAX_ATTEMPTS + 1):
         source = sources.get(finding.file, b"")
 
-        if client is None:
+        if client is None or llm_mode == "off":
             # Offline / no-key mode: skip T0-T2 entirely and go straight to the
             # deterministic tier. Same object shape, so the rest of the loop —
             # sandbox, peer validation, confidence — is unchanged.
@@ -350,15 +352,21 @@ def verify_and_patch(
 
             outcome = FallbackOutcome(
                 tier=TIER_DETERMINISTIC,
-                trigger="NO_LLM_CLIENT",
-                detail="No LLM client available; deterministic analysis only.",
+                trigger="NO_LLM_CLIENT" if client is None else "LLM_OFF",
+                detail="Deterministic analysis only.",
             )
             if on_fallback and attempt_num == 1:
                 on_fallback(outcome)
             confirmed = deterministic_analysis(current_finding, source, outcome)
         else:
             confirmed = analyze_finding(
-                current_finding, source, client, breaker=breaker, on_fallback=on_fallback
+                current_finding,
+                source,
+                client,
+                breaker=breaker,
+                on_fallback=on_fallback,
+                llm_mode=llm_mode,
+                use_cache=use_cache,
             )
             if not confirmed.patch_diff and confirmed.confirmed:
                 from analyst.patching.registry import get_registry
@@ -523,6 +531,8 @@ def run_patch_verify_loop(
     breaker: Optional[CircuitBreaker] = None,
     offline: bool = False,
     on_result: Optional[Callable[[PatchVerificationResult], None]] = None,
+    llm_mode: str = "live",
+    use_cache: Optional[bool] = None,
 ) -> list[PatchVerificationResult]:
     """Entry point used by the orchestrator in place of run_reasoning.
 
@@ -530,8 +540,10 @@ def run_patch_verify_loop(
     and says so through `on_fallback`, because "scan anyway, tell me it was
     degraded" is strictly more useful than "refuse to scan".
     """
+    effective_llm_mode = "off" if offline else llm_mode
+    effective_use_cache = (effective_llm_mode in ("live", "replay")) if use_cache is None else use_cache
     client = None
-    if not offline:
+    if effective_llm_mode != "off":
         key = api_key or os.environ.get("GROQ_API_KEY")
         if key:
             # Constructed HERE, in patch_loop's namespace, rather than via
@@ -574,6 +586,8 @@ def run_patch_verify_loop(
             bus=bus,
             breaker=breaker,
             on_fallback=on_fallback,
+            llm_mode=effective_llm_mode,
+            use_cache=effective_use_cache,
         )
         results.append(res)
         if on_result:

@@ -53,9 +53,12 @@ demo_backup/
 !PHASE2_REPORT.md
 !BENCHMARK_REPORT.md
 !PHASE4_REPORT.md
+!PHASE5_REPORT.md
 benchmarks/repos/
 *.integrity.json
 tmp_r.md
 .analyst_cache/
+analyst/reasoning/cache/*.json
+!analyst/reasoning/cache/.gitkeep
 .taste-skill/
 

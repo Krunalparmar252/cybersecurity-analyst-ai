@@ -19,7 +19,7 @@ JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]
 PRIVKEY_RE = re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----")
 # name = "literal" where the name suggests a credential (same shape as SECRET-005)
 GENERIC_ASSIGN_RE = re.compile(
-    r"""\w*(?:api[_-]?key|secret|password|token)\w*\s*(?::\s*\w+\s*)?[:=]\s*['"]([^'"]{8,})['"]""",
+    r"""\b[A-Za-z0-9_]*(?:api[_-]?key|[a-z0-9_]*key|secret|password|token)[A-Za-z0-9_]*\s*(?::\s*\w+\s*)?[:=]\s*['"]([^'"]{8,})['"]""",
     re.IGNORECASE,
 )
 

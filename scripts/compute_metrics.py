@@ -29,7 +29,14 @@ sys.path.insert(0, str(ROOT))
 
 from analyst.orchestrator.pipeline import run_pipeline  # noqa: E402
 
-DEFAULT_APPS = ["demo_app", "demo_app_jsts"]
+DEFAULT_APPS = [
+    "demo_app",
+    "demo_app_jsts",
+    "demo_app_phase1",
+    "demo_app_phase1_jsts",
+    "demo_app_phase2",
+    "demo_app_phase2_jsts",
+]
 
 
 def _key(d: dict) -> tuple:

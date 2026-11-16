@@ -20,17 +20,17 @@
       },
       "rejected_by_reason": 0,
       "patches": {
-        "proposed": 2,
-        "accepted": 2,
+        "proposed": 4,
+        "accepted": 4,
         "validity": 1.0,
-        "confirmed_without_patch": 12
+        "confirmed_without_patch": 10
       },
       "analysis_tiers": {
-        "T3_DETERMINISTIC": 13,
-        "T4_MANUAL_REVIEW": 1
+        "T4_MANUAL_REVIEW": 6,
+        "T3_DETERMINISTIC": 8
       },
-      "manual_review": 1,
-      "run_seconds": 0.242,
+      "manual_review": 6,
+      "run_seconds": 1.717,
       "pipeline_status": "OK"
     },
     {
@@ -53,16 +53,17 @@
       },
       "rejected_by_reason": 0,
       "patches": {
-        "proposed": 0,
-        "accepted": 0,
-        "validity": null,
-        "confirmed_without_patch": 14
+        "proposed": 3,
+        "accepted": 3,
+        "validity": 1.0,
+        "confirmed_without_patch": 11
       },
       "analysis_tiers": {
-        "T3_DETERMINISTIC": 14
+        "T3_DETERMINISTIC": 3,
+        "T4_MANUAL_REVIEW": 11
       },
-      "manual_review": 0,
-      "run_seconds": 0.104,
+      "manual_review": 11,
+      "run_seconds": 0.956,
       "pipeline_status": "OK"
     },
     {
@@ -85,16 +86,17 @@
       },
       "rejected_by_reason": 0,
       "patches": {
-        "proposed": 0,
-        "accepted": 0,
-        "validity": null,
-        "confirmed_without_patch": 6
+        "proposed": 1,
+        "accepted": 1,
+        "validity": 1.0,
+        "confirmed_without_patch": 5
       },
       "analysis_tiers": {
-        "T3_DETERMINISTIC": 6
+        "T3_DETERMINISTIC": 3,
+        "T4_MANUAL_REVIEW": 3
       },
-      "manual_review": 0,
-      "run_seconds": 0.087,
+      "manual_review": 3,
+      "run_seconds": 0.688,
       "pipeline_status": "OK"
     },
     {
@@ -117,16 +119,83 @@
       },
       "rejected_by_reason": 0,
       "patches": {
-        "proposed": 0,
-        "accepted": 0,
-        "validity": null,
-        "confirmed_without_patch": 9
+        "proposed": 1,
+        "accepted": 1,
+        "validity": 1.0,
+        "confirmed_without_patch": 8
       },
       "analysis_tiers": {
-        "T3_DETERMINISTIC": 9
+        "T4_MANUAL_REVIEW": 6,
+        "T3_DETERMINISTIC": 3
       },
-      "manual_review": 0,
-      "run_seconds": 0.138,
+      "manual_review": 6,
+      "run_seconds": 1.176,
+      "pipeline_status": "OK"
+    },
+    {
+      "app": "demo_app_phase2",
+      "mode": "offline (deterministic fallback)",
+      "ground_truth": 12,
+      "before_reason": {
+        "findings": 12,
+        "true_positives": 12,
+        "false_positives": 0,
+        "recall": 1.0,
+        "fp_rate": 0.0
+      },
+      "after_reason": {
+        "findings": 12,
+        "true_positives": 12,
+        "false_positives": 0,
+        "recall": 1.0,
+        "fp_rate": 0.0
+      },
+      "rejected_by_reason": 0,
+      "patches": {
+        "proposed": 6,
+        "accepted": 6,
+        "validity": 1.0,
+        "confirmed_without_patch": 6
+      },
+      "analysis_tiers": {
+        "T4_MANUAL_REVIEW": 4,
+        "T3_DETERMINISTIC": 8
+      },
+      "manual_review": 4,
+      "run_seconds": 1.978,
+      "pipeline_status": "OK"
+    },
+    {
+      "app": "demo_app_phase2_jsts",
+      "mode": "offline (deterministic fallback)",
+      "ground_truth": 12,
+      "before_reason": {
+        "findings": 12,
+        "true_positives": 12,
+        "false_positives": 0,
+        "recall": 1.0,
+        "fp_rate": 0.0
+      },
+      "after_reason": {
+        "findings": 12,
+        "true_positives": 12,
+        "false_positives": 0,
+        "recall": 1.0,
+        "fp_rate": 0.0
+      },
+      "rejected_by_reason": 0,
+      "patches": {
+        "proposed": 10,
+        "accepted": 10,
+        "validity": 1.0,
+        "confirmed_without_patch": 2
+      },
+      "analysis_tiers": {
+        "T4_MANUAL_REVIEW": 2,
+        "T3_DETERMINISTIC": 10
+      },
+      "manual_review": 2,
+      "run_seconds": 5.49,
       "pipeline_status": "OK"
     }
   ]

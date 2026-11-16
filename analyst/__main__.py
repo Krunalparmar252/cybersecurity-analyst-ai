@@ -114,7 +114,14 @@ def cli():
     default="native,bandit,semgrep",
     help="Comma-separated scanners to run: native,bandit,semgrep (default: native plus any available)",
 )
-def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, incremental, scanners="native,bandit,semgrep", auto_apply=False, fix=False, dry_run=False):
+@click.option(
+    "--llm",
+    "llm_mode",
+    type=click.Choice(["live", "replay", "off"]),
+    default=None,
+    help="LLM reasoning mode: 'live' (invokes LLM and caches), 'replay' (cache-only), or 'off' (deterministic explainer).",
+)
+def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, incremental, scanners="native,bandit,semgrep", auto_apply=False, fix=False, dry_run=False, llm_mode=None):
     """Scan a local repository or git URL for security vulnerabilities.
 
     REPO_PATH accepts either a local directory path or a git URL
@@ -167,6 +174,10 @@ def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, i
             extra_kwargs = {}
             if engine == "linear":
                 extra_kwargs["scanners"] = scanners
+                if llm_mode:
+                    extra_kwargs["llm_mode"] = llm_mode
+
+            eff_offline = offline or (llm_mode == "off")
 
             result = run_selected(
                 repo_path=repo_path,
@@ -175,7 +186,7 @@ def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, i
                 on_stage_start=on_stage_start,
                 on_stage_done=on_stage_done,
                 on_route=on_route,
-                offline=offline,
+                offline=eff_offline,
                 dynamic=dynamic,
                 incremental=incremental,
                 **extra_kwargs,

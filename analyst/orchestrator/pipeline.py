@@ -358,6 +358,7 @@ def run_pipeline(
     dynamic: bool = False,
     incremental: bool = False,
     scanners: str = "native,bandit,semgrep",
+    llm_mode: str = "live",
 ) -> PipelineResult:
     """
     Run the full pipeline. `repo_path` accepts either a local directory path OR
@@ -393,6 +394,7 @@ def run_pipeline(
                 dynamic=dynamic,
                 incremental=incremental,
                 scanners=scanners,
+                llm_mode=llm_mode,
             )
     except RepoFetchError as exc:
         # Fetch failures (bad URL, missing git, clone timeout, nonexistent local
@@ -438,6 +440,7 @@ def _run_pipeline_on_local_path(
     dynamic: bool = False,
     incremental: bool = False,
     scanners: str = "native,bandit,semgrep",
+    llm_mode: str = "live",
 ) -> PipelineResult:
     repo_path = local_path
     start_time = time.time()
@@ -729,6 +732,7 @@ def _run_pipeline_on_local_path(
             on_fallback=on_fallback,
             offline=offline,
             on_result=on_single_result,
+            llm_mode=llm_mode,
         )
         if artifact_path:
             (artifact_path / "confirmed_findings.json").write_text(

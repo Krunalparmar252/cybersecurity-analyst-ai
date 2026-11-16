@@ -16,7 +16,7 @@
 +    _parsed_url = urlparse(target)
 +    if _parsed_url.scheme not in ('http', 'https') or not _parsed_url.netloc:
 +        raise ValueError("Invalid URL scheme: only http/https allowed")
-+    ALLOWED_HOSTS = os.environ.get('ALLOWED_SSRF_HOSTS', 'api.trusted.com,internal-service.local').split(',')
++    ALLOWED_HOSTS = os.environ.get("[REDACTED_SECRET]", 'api.trusted.com,internal-service.local').split(',')
 +    if _parsed_url.hostname not in ALLOWED_HOSTS and not any(_parsed_url.hostname.endswith('.' + h) for h in ALLOWED_HOSTS if h):
 +        raise PermissionError("Access to destination host is not permitted by SSRF policy")
      response = requests.get(target)

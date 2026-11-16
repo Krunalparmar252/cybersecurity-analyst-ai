@@ -30,6 +30,20 @@ def test_cli_help_includes_incremental():
     assert result.exit_code == 0
     assert "--incremental" in result.output
     assert "incremental scanning" in result.output.lower()
+    assert "--llm" in result.output
+
+
+def test_cli_llm_off_flag(tmp_path):
+    """When --llm off is passed, scan completes deterministically without error."""
+    dummy_repo = tmp_path / "repo"
+    dummy_repo.mkdir()
+    (dummy_repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    out_file = tmp_path / "report.md"
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["scan", str(dummy_repo), "--llm", "off", "-o", str(out_file)])
+    assert result.exit_code == 0
+    assert out_file.exists()
 
 
 def test_cli_passes_incremental_flag(tmp_path):

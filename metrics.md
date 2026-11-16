@@ -4,36 +4,50 @@ Mode: **offline (deterministic fallback)**. Match key: file + line + rule_id aga
 
 | App | GT | Recall before | Recall after | FP rate before | FP rate after | Patch validity | Run time |
 |---|---|---|---|---|---|---|---|
-| demo_app | 14 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (2/2) | 0.242s |
-| demo_app_jsts | 14 | 100.0% | 100.0% | 0.0% | 0.0% | n/a (0/0) | 0.104s |
-| demo_app_phase1 | 6 | 100.0% | 100.0% | 0.0% | 0.0% | n/a (0/0) | 0.087s |
-| demo_app_phase1_jsts | 9 | 100.0% | 100.0% | 0.0% | 0.0% | n/a (0/0) | 0.138s |
+| demo_app | 14 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (4/4) | 1.717s |
+| demo_app_jsts | 14 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (3/3) | 0.956s |
+| demo_app_phase1 | 6 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (1/1) | 0.688s |
+| demo_app_phase1_jsts | 9 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (1/1) | 1.176s |
+| demo_app_phase2 | 12 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (6/6) | 1.978s |
+| demo_app_phase2_jsts | 12 | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% (10/10) | 5.49s |
 
 ## Detail
 
 ### demo_app
 - Candidates before REASON: 14 (TP 14, FP 0)
 - Confirmed after REASON: 14 (TP 14, FP 0); rejected by REASON: 0
-- Patches: 2 proposed, 2 accepted; 12 confirmed findings have no auto-patch; 1 routed to manual review
-- Analysis tiers: {'T3_DETERMINISTIC': 13, 'T4_MANUAL_REVIEW': 1}
+- Patches: 4 proposed, 4 accepted; 10 confirmed findings have no auto-patch; 6 routed to manual review
+- Analysis tiers: {'T4_MANUAL_REVIEW': 6, 'T3_DETERMINISTIC': 8}
 
 ### demo_app_jsts
 - Candidates before REASON: 14 (TP 14, FP 0)
 - Confirmed after REASON: 14 (TP 14, FP 0); rejected by REASON: 0
-- Patches: 0 proposed, 0 accepted; 14 confirmed findings have no auto-patch; 0 routed to manual review
-- Analysis tiers: {'T3_DETERMINISTIC': 14}
+- Patches: 3 proposed, 3 accepted; 11 confirmed findings have no auto-patch; 11 routed to manual review
+- Analysis tiers: {'T3_DETERMINISTIC': 3, 'T4_MANUAL_REVIEW': 11}
 
 ### demo_app_phase1
 - Candidates before REASON: 6 (TP 6, FP 0)
 - Confirmed after REASON: 6 (TP 6, FP 0); rejected by REASON: 0
-- Patches: 0 proposed, 0 accepted; 6 confirmed findings have no auto-patch; 0 routed to manual review
-- Analysis tiers: {'T3_DETERMINISTIC': 6}
+- Patches: 1 proposed, 1 accepted; 5 confirmed findings have no auto-patch; 3 routed to manual review
+- Analysis tiers: {'T3_DETERMINISTIC': 3, 'T4_MANUAL_REVIEW': 3}
 
 ### demo_app_phase1_jsts
 - Candidates before REASON: 9 (TP 9, FP 0)
 - Confirmed after REASON: 9 (TP 9, FP 0); rejected by REASON: 0
-- Patches: 0 proposed, 0 accepted; 9 confirmed findings have no auto-patch; 0 routed to manual review
-- Analysis tiers: {'T3_DETERMINISTIC': 9}
+- Patches: 1 proposed, 1 accepted; 8 confirmed findings have no auto-patch; 6 routed to manual review
+- Analysis tiers: {'T4_MANUAL_REVIEW': 6, 'T3_DETERMINISTIC': 3}
+
+### demo_app_phase2
+- Candidates before REASON: 12 (TP 12, FP 0)
+- Confirmed after REASON: 12 (TP 12, FP 0); rejected by REASON: 0
+- Patches: 6 proposed, 6 accepted; 6 confirmed findings have no auto-patch; 4 routed to manual review
+- Analysis tiers: {'T4_MANUAL_REVIEW': 4, 'T3_DETERMINISTIC': 8}
+
+### demo_app_phase2_jsts
+- Candidates before REASON: 12 (TP 12, FP 0)
+- Confirmed after REASON: 12 (TP 12, FP 0); rejected by REASON: 0
+- Patches: 10 proposed, 10 accepted; 2 confirmed findings have no auto-patch; 2 routed to manual review
+- Analysis tiers: {'T4_MANUAL_REVIEW': 2, 'T3_DETERMINISTIC': 10}
 
 ## How to read these numbers
 

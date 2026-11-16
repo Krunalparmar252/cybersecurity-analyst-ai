@@ -75,6 +75,8 @@ class ConfirmedFinding:
     fallback_trigger: Optional[str] = None
     corroborated_by: list[str] = field(default_factory=list)
     dataflow: list[dict] = field(default_factory=list)
+    # Phase 5: structured grounded reasoning result
+    reasoning: Optional[dict] = None
 
     def to_dict(self):
         """Serialisable form for artifacts/API. Free-text fields are scrubbed

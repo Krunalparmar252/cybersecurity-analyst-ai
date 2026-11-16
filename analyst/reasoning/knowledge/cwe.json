@@ -1,0 +1,370 @@
+{
+  "CWE-89": {
+    "cwe_id": "CWE-89",
+    "name": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+    "owasp_category": "A03:2021 - Injection",
+    "description": "User-supplied input is directly concatenated or formatted into a database query string without parameterized placeholders or safe query-builder abstractions, allowing an attacker to alter the structure and execution logic of the SQL statement.",
+    "typical_impact": "Unauthorized extraction of confidential database records, authentication bypass, data tampering, database destruction, and in some database configurations, remote shell command execution.",
+    "common_mitigations": [
+      "Use parameterized queries (prepared statements) with bind parameters for all variable data.",
+      "Use Object-Relational Mapping (ORM) frameworks that construct queries with bound parameters by default.",
+      "Apply strict input validation with positive allowlists for non-bindable parameters such as table names or column sort keys."
+    ],
+    "safe_code_idioms": {
+      "python": "cursor.execute('SELECT * FROM users WHERE username = ? AND status = ?', (username, status))",
+      "javascript": "db.query('SELECT * FROM users WHERE username = $1', [username]);",
+      "typescript": "await client.query('SELECT * FROM users WHERE id = $1', [userId]);"
+    }
+  },
+  "CWE-78": {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "owasp_category": "A03:2021 - Injection",
+    "description": "User-controlled data is passed to a system shell interpreter (such as bash or cmd.exe) without adequate filtering or argument separation, allowing an attacker to inject shell metacharacters (e.g. semicolon, pipe, ampersand, backticks) and execute arbitrary system commands.",
+    "typical_impact": "Complete host server takeover, arbitrary process execution with privileges of the web application service account, lateral network movement, and host filesystem compromise.",
+    "common_mitigations": [
+      "Avoid invoking OS shell interpreters (disable shell=True in Python, exec in Node.js).",
+      "Pass command arguments as an array of discrete strings to execFile or subprocess.run.",
+      "Use built-in language APIs rather than shell commands (e.g. shutil, fs, os operations)."
+    ],
+    "safe_code_idioms": {
+      "python": "subprocess.run(['ping', '-c', '1', host], shell=False, check=True)",
+      "javascript": "child_process.execFile('ping', ['-c', '1', host], (err, stdout) => { ... });",
+      "typescript": "child_process.execFile('git', ['log', '-n', '1'], (err, stdout) => { ... });"
+    }
+  },
+  "CWE-22": {
+    "cwe_id": "CWE-22",
+    "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "owasp_category": "A01:2021 - Broken Access Control",
+    "description": "User input containing path traversal sequences (such as '../' or '..\\') is resolved against the filesystem without ensuring the resolved target path remains within an authorized base directory boundary.",
+    "typical_impact": "Arbitrary file disclosure (reading /etc/passwd, configuration files, source code, credentials), arbitrary file write or overwrite leading to remote code execution.",
+    "common_mitigations": [
+      "Resolve the target path using canonical path resolution (os.path.realpath or path.resolve).",
+      "Verify that the canonical path starts with the designated base directory boundary.",
+      "Reject inputs containing directory traversal characters ('..', null bytes, path separators) using strict allowlists."
+    ],
+    "safe_code_idioms": {
+      "python": "safe_dir = os.path.realpath(BASE_DIR); target = os.path.realpath(os.path.join(safe_dir, user_input)); if not target.startswith(safe_dir + os.sep): raise PermissionError()",
+      "javascript": "const safeBase = path.resolve(BASE_DIR); const target = path.resolve(safeBase, userInput); if (!target.startsWith(safeBase + path.sep)) throw new Error('Forbidden');",
+      "typescript": "const resolved = path.resolve(uploadRoot, filename); if (!resolved.startsWith(uploadRoot + path.sep)) { throw new Error('Invalid path'); }"
+    }
+  },
+  "CWE-502": {
+    "cwe_id": "CWE-502",
+    "name": "Deserialization of Untrusted Data",
+    "owasp_category": "A08:2021 - Software and Data Integrity Failures",
+    "description": "The application deserializes untrusted binary or structured objects using mechanisms that permit arbitrary object instantiation, callable invocation, or code evaluation during the parsing lifecycle (e.g. pickle.loads, yaml.load, eval, or Function constructor).",
+    "typical_impact": "Immediate arbitrary remote code execution, memory corruption, privilege escalation, or denial of service.",
+    "common_mitigations": [
+      "Use safe, data-only interchange serialization formats such as JSON (json.loads, JSON.parse).",
+      "If using YAML, explicitly specify yaml.safe_load or SafeLoader.",
+      "Never invoke pickle.loads or serialize executable objects over an untrusted network channel."
+    ],
+    "safe_code_idioms": {
+      "python": "data = yaml.safe_load(raw_text)  # or json.loads(raw_text)",
+      "javascript": "const data = JSON.parse(rawText);",
+      "typescript": "const config: Config = JSON.parse(rawPayload);"
+    }
+  },
+  "CWE-918": {
+    "cwe_id": "CWE-918",
+    "name": "Server-Side Request Forgery (SSRF)",
+    "owasp_category": "A10:2021 - Server-Side Request Forgery (SSRF)",
+    "description": "The application makes an outbound HTTP request to a URL supplied directly or indirectly by an untrusted user without validating the target protocol scheme, hostname, or IP address against an approved destination allowlist.",
+    "typical_impact": "Access to cloud metadata services (e.g. 169.254.169.254 for AWS/GCP IAM credentials), scanning and probing internal networks, intranet service exploitation, and exfiltration of internal metrics/endpoints.",
+    "common_mitigations": [
+      "Enforce an explicit domain allowlist for all user-supplied outbound target addresses.",
+      "Block private, loopback, and link-local IP addresses (RFC 1918, 127.0.0.0/8, 169.254.0.0/16, IPv6 equivalents) at the socket level.",
+      "Restrict allowed protocols strictly to http and https, disabling file, gopher, and ldap schemes."
+    ],
+    "safe_code_idioms": {
+      "python": "parsed = urllib.parse.urlparse(url); if parsed.scheme not in ('http', 'https') or parsed.hostname not in ALLOWED_HOSTS: raise ValueError('Invalid destination'); requests.get(url)",
+      "javascript": "const parsed = new URL(targetUrl); if (!ALLOWED_DOMAINS.includes(parsed.hostname)) throw new Error('Blocked host'); await axios.get(targetUrl);",
+      "typescript": "const u = new URL(reqUrl); if (u.protocol !== 'https:' || !WHITELIST.has(u.hostname)) throw new Error('SSRF attempt');"
+    }
+  },
+  "CWE-79": {
+    "cwe_id": "CWE-79",
+    "name": "Improper Neutralization of Input During Web Page Generation ('Cross-Site Scripting')",
+    "owasp_category": "A03:2021 - Injection",
+    "description": "Untrusted input is included in dynamic HTML, template rendering, or DOM insertion without proper contextual escaping or sanitization, allowing an attacker to inject and execute malicious client-side JavaScript in victims' browsers.",
+    "typical_impact": "Session hijacking via session cookie theft, credential harvesting, defacement, involuntary action execution (CSRF on victim's behalf), and client-side malware delivery.",
+    "common_mitigations": [
+      "Contextually HTML-encode all user-controlled data before rendering into templates or HTML responses (html.escape, markupsafe.escape).",
+      "Sanitize client-side DOM insertions using DOMPurify before assigning to innerHTML.",
+      "Do not bypass automatic template escaping (e.g. avoid Jinja2 |safe, raw HTML blocks, or EJS <%-).",
+      "Deploy a robust Content Security Policy (CSP) header."
+    ],
+    "safe_code_idioms": {
+      "python": "import html; safe_content = html.escape(user_input); return f'<div>{safe_content}</div>'",
+      "javascript": "element.textContent = userMessage; // or DOMPurify.sanitize(userHtml)",
+      "typescript": "container.innerHTML = DOMPurify.sanitize(untrustedHtml);"
+    }
+  },
+  "CWE-601": {
+    "cwe_id": "CWE-601",
+    "name": "URL Redirection to Untrusted Site ('Open Redirect')",
+    "owasp_category": "A01:2021 - Broken Access Control",
+    "description": "The application redirects the user to a target URL specified in request parameters without verifying that the destination is relative or belongs to a trusted domain.",
+    "typical_impact": "Phishing attacks where victims believe they are navigating to a legitimate site but are redirected to credential-harvesting attacker domains, bypass of OAuth redirect allowlists.",
+    "common_mitigations": [
+      "Restrict redirection destinations strictly to relative paths starting with '/' and not '//'.",
+      "Validate target URLs against a static whitelist of authorized redirect endpoints.",
+      "Warn users before navigating to external origins."
+    ],
+    "safe_code_idioms": {
+      "python": "if not (next_url.startswith('/') and not next_url.startswith('//')): next_url = '/dashboard'; return redirect(next_url)",
+      "javascript": "const dest = (nextUrl.startsWith('/') && !nextUrl.startsWith('//')) ? nextUrl : '/home'; res.redirect(dest);",
+      "typescript": "const safeDest = isSafeLocalPath(target) ? target : '/app'; res.redirect(safeDest);"
+    }
+  },
+  "CWE-798": {
+    "cwe_id": "CWE-798",
+    "name": "Use of Hard-coded Credentials",
+    "owasp_category": "A07:2021 - Identification and Authentication Failures",
+    "description": "Cryptographic secrets, API tokens, administrative passwords, or private keys are stored directly as string literals in source code, making them accessible to anyone with repository access and permanently preserved in version control history.",
+    "typical_impact": "Immediate unauthorized access to third-party APIs (AWS, Stripe, GitHub, Slack), full database or server compromise, exposure in git history and public mirrors.",
+    "common_mitigations": [
+      "Extract all credentials into external environment variables or a dedicated secret management vault (e.g. AWS Secrets Manager, HashiCorp Vault).",
+      "Maintain a .env.example template file containing empty variable names for developer setup.",
+      "Add .env and credential files to .gitignore and execute pre-commit secret scanning hooks."
+    ],
+    "safe_code_idioms": {
+      "python": "api_key = os.environ.get('SERVICE_API_KEY')\nif not api_key: raise RuntimeError('Missing SERVICE_API_KEY')",
+      "javascript": "const apiKey = process.env.SERVICE_API_KEY;",
+      "typescript": "const token = process.env.GITHUB_TOKEN ?? '';"
+    }
+  },
+  "CWE-287": {
+    "cwe_id": "CWE-287",
+    "name": "Improper Authentication",
+    "owasp_category": "A07:2021 - Identification and Authentication Failures",
+    "description": "The application either lacks an authentication enforcement check on administrative routes or relies on hardcoded, default, or easily guessable authentication credentials.",
+    "typical_impact": "Unauthenticated attackers gain access to administrative dashboards, user accounts, and privileged control functions.",
+    "common_mitigations": [
+      "Apply authentication and authorization middleware decorators on all non-public routes.",
+      "Store password hashes generated with slow cryptographic KDFs (bcrypt, argon2id) rather than plaintext strings.",
+      "Enforce multi-factor authentication (MFA) on sensitive operations."
+    ],
+    "safe_code_idioms": {
+      "python": "@app.route('/admin')\n@login_required\n@roles_required('admin')\ndef admin_panel(): ...",
+      "javascript": "app.get('/admin', requireAuth, requireAdminRole, (req, res) => { ... });",
+      "typescript": "router.use('/admin', authenticateToken, authorizeRole(['ADMIN']));"
+    }
+  },
+  "CWE-307": {
+    "cwe_id": "CWE-307",
+    "name": "Improper Restriction of Excessive Authentication Attempts",
+    "owasp_category": "A07:2021 - Identification and Authentication Failures",
+    "description": "The login or sensitive endpoint fails to rate-limit repeated requests, allowing attackers to perform automated brute-force or credential stuffing attacks without throttling or lockout.",
+    "typical_impact": "Automated account takeover via dictionary attacks, credential stuffing, and resource exhaustion.",
+    "common_mitigations": [
+      "Enforce IP and account-based rate limiting on login, password reset, and registration routes (e.g. Flask-Limiter, express-rate-limit).",
+      "Implement exponential backoff or CAPTCHA after repeated failed attempts.",
+      "Monitor and alert on abnormal authentication failure velocity."
+    ],
+    "safe_code_idioms": {
+      "python": "@limiter.limit('5 per minute')\n@app.route('/login', methods=['POST'])\ndef login(): ...",
+      "javascript": "const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 }); app.post('/login', loginLimiter, ...);",
+      "typescript": "app.use('/auth/login', rateLimit({ windowMs: 60000, max: 5 }));"
+    }
+  },
+  "CWE-312": {
+    "cwe_id": "CWE-312",
+    "name": "Cleartext Storage of Sensitive Information",
+    "owasp_category": "A02:2021 - Cryptographic Failures",
+    "description": "Sensitive credentials such as user passwords or API tokens are stored in database records or logs in plaintext or with reversible encoding instead of salted cryptographic hashes.",
+    "typical_impact": "Immediate compromise of all user credentials if the database or backups are leaked or accessed via SQL injection.",
+    "common_mitigations": [
+      "Hash passwords with a modern adaptive password hashing function such as bcrypt, argon2id, or PBKDF2.",
+      "Never log passwords, session tokens, or sensitive user secrets.",
+      "Encrypt sensitive database columns at rest."
+    ],
+    "safe_code_idioms": {
+      "python": "password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()",
+      "javascript": "const passwordHash = bcrypt.hashSync(password, 12);",
+      "typescript": "const hash = await bcrypt.hash(rawPassword, 12);"
+    }
+  },
+  "CWE-384": {
+    "cwe_id": "CWE-384",
+    "name": "Session Fixation",
+    "owasp_category": "A07:2021 - Identification and Authentication Failures",
+    "description": "The application fails to regenerate the session identifier upon user authentication, allowing an attacker who knows or sets an initial session token to hijack the authenticated session after login.",
+    "typical_impact": "Session hijacking and account takeover without needing the user's password.",
+    "common_mitigations": [
+      "Regenerate session identifiers immediately upon successful authentication.",
+      "Invalidate existing session states upon logout and privilege change.",
+      "Do not accept session identifiers passed in query string parameters."
+    ],
+    "safe_code_idioms": {
+      "python": "session.regenerate()  # or session.clear() and reassign session token on login",
+      "javascript": "req.session.regenerate((err) => { req.session.userId = user.id; });",
+      "typescript": "req.session.regenerate(() => { req.session.user = user; });"
+    }
+  },
+  "CWE-614": {
+    "cwe_id": "CWE-614",
+    "name": "Sensitive Cookie in HTTPS Session Without 'Secure' Attribute",
+    "owasp_category": "A05:2021 - Security Misconfiguration",
+    "description": "Sensitive session cookies are created without the 'Secure' or 'HttpOnly' flags, allowing them to be transmitted over cleartext HTTP connections or accessed by client-side scripts via XSS.",
+    "typical_impact": "Session cookie theft via network sniffing on unencrypted networks or via Cross-Site Scripting (XSS) DOM access.",
+    "common_mitigations": [
+      "Always set HttpOnly=True on session and authentication cookies.",
+      "Always set Secure=True on cookies to restrict transmission strictly to TLS connections.",
+      "Set SameSite='Lax' or 'Strict' to defend against Cross-Site Request Forgery (CSRF)."
+    ],
+    "safe_code_idioms": {
+      "python": "response.set_cookie('session_id', token, httponly=True, secure=True, samesite='Lax')",
+      "javascript": "res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'lax' });",
+      "typescript": "res.cookie('auth', token, { httpOnly: true, secure: true, sameSite: 'strict' });"
+    }
+  },
+  "CWE-328": {
+    "cwe_id": "CWE-328",
+    "name": "Use of Weak Hash",
+    "owasp_category": "A02:2021 - Cryptographic Failures",
+    "description": "The application uses cryptographically broken hash algorithms (such as MD5 or SHA1) for security-sensitive operations such as signature verification, data integrity, or password storage.",
+    "typical_impact": "Hash collision attacks, signature forgery, pre-image attacks, and rapid password cracking via rainbow tables.",
+    "common_mitigations": [
+      "Upgrade data integrity and digital signature hashes to SHA-256 or SHA-3.",
+      "Use adaptive password hashing functions (bcrypt, argon2id) rather than general-purpose cryptographic hash functions for credentials."
+    ],
+    "safe_code_idioms": {
+      "python": "hash_val = hashlib.sha256(data).hexdigest()",
+      "javascript": "const hash = crypto.createHash('sha256').update(data).digest('hex');",
+      "typescript": "const digest = crypto.createHash('sha256').update(content).digest('hex');"
+    }
+  },
+  "CWE-327": {
+    "cwe_id": "CWE-327",
+    "name": "Use of a Broken or Risky Cryptographic Algorithm",
+    "owasp_category": "A02:2021 - Cryptographic Failures",
+    "description": "The application implements obsolete, broken, or insecure cryptographic algorithms (e.g. DES, 3DES, RC4, or ECB block cipher modes) that do not provide adequate confidentiality or integrity.",
+    "typical_impact": "Ciphertext decryption by unauthorized eavesdroppers, pattern disclosure in ECB mode, and message tampering.",
+    "common_mitigations": [
+      "Use modern authenticated symmetric encryption such as AES-256-GCM or ChaCha20-Poly1305.",
+      "Never use ECB cipher mode; use GCM, CTR, or CBC with HMAC."
+    ],
+    "safe_code_idioms": {
+      "python": "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\naesgcm = AESGCM(key)\nciphertext = aesgcm.encrypt(nonce, data, None)",
+      "javascript": "const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);",
+      "typescript": "const cipher = crypto.createCipheriv('aes-256-gcm', keyBuffer, ivBuffer);"
+    }
+  },
+  "CWE-338": {
+    "cwe_id": "CWE-338",
+    "name": "Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)",
+    "owasp_category": "A02:2021 - Cryptographic Failures",
+    "description": "Security-sensitive tokens, password reset links, session identifiers, or cryptographic keys are generated using non-cryptographic PRNGs (such as Python random or Math.random) whose internal states can be predicted.",
+    "typical_impact": "Predictable password reset tokens, token forgery, session prediction, and authentication bypass.",
+    "common_mitigations": [
+      "Use CSPRNG sources: Python's secrets module or os.urandom, and Node.js crypto.randomBytes.",
+      "Avoid Math.random() and random.random() for any security or authentication-sensitive values."
+    ],
+    "safe_code_idioms": {
+      "python": "import secrets\nreset_token = secrets.token_urlsafe(32)",
+      "javascript": "const token = crypto.randomBytes(32).toString('hex');",
+      "typescript": "const resetToken = crypto.randomBytes(32).toString('hex');"
+    }
+  },
+  "CWE-295": {
+    "cwe_id": "CWE-295",
+    "name": "Improper Certificate Validation",
+    "owasp_category": "A05:2021 - Security Misconfiguration",
+    "description": "Outbound TLS connections explicitly disable certificate verification (e.g. verify=False in Python requests, or rejectUnauthorized: false in Node.js), accepting any certificate presented by remote peers.",
+    "typical_impact": "Man-in-the-Middle (MITM) attacks where an attacker intercepts, views, and modifies encrypted network traffic.",
+    "common_mitigations": [
+      "Always set verify=True in Python HTTP libraries.",
+      "Always maintain rejectUnauthorized: true in Node.js / HTTPS configurations.",
+      "If using private certificate authorities, pass explicit CA bundle paths rather than disabling validation entirely."
+    ],
+    "safe_code_idioms": {
+      "python": "response = requests.get('https://api.internal.corp/data', verify=True)",
+      "javascript": "const agent = new https.Agent({ rejectUnauthorized: true });",
+      "typescript": "const req = https.request({ ...options, rejectUnauthorized: true });"
+    }
+  },
+  "CWE-489": {
+    "cwe_id": "CWE-489",
+    "name": "Active Debug Code ('Debug Mode Enabled')",
+    "owasp_category": "A05:2021 - Security Misconfiguration",
+    "description": "The application runs with debug mode actively enabled (e.g. app.run(debug=True)), which exposes detailed interactive stack trace consoles, source code excerpts, and internal variables to web clients.",
+    "typical_impact": "Arbitrary remote code execution via interactive debug consoles (e.g. Werkzeug PIN debugger), and exposure of environment secrets.",
+    "common_mitigations": [
+      "Disable debug mode in production environments.",
+      "Drive debug settings through environment variables with a default value of False."
+    ],
+    "safe_code_idioms": {
+      "python": "debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() in ('true', '1')\napp.run(debug=debug_mode)",
+      "javascript": "const isDev = process.env.NODE_ENV === 'development';",
+      "typescript": "const debug = process.env.NODE_ENV !== 'production';"
+    }
+  },
+  "CWE-347": {
+    "cwe_id": "CWE-347",
+    "name": "Improper Verification of Cryptographic Signature",
+    "owasp_category": "A07:2021 - Identification and Authentication Failures",
+    "description": "JSON Web Tokens (JWT) are decoded with signature verification disabled (verify=False, or algorithms=['none']), allowing attackers to forge arbitrary user claims and roles without possessing the secret key.",
+    "typical_impact": "Privilege escalation and arbitrary user impersonation (e.g. forging admin=true in JWT claims).",
+    "common_mitigations": [
+      "Always verify cryptographic signatures with verify=True.",
+      "Explicitly specify an allowlist of expected signature algorithms (e.g. algorithms=['HS256']).",
+      "Explicitly reject tokens specifying the 'none' algorithm."
+    ],
+    "safe_code_idioms": {
+      "python": "jwt.decode(token, SECRET_KEY, algorithms=['HS256'], verify=True)",
+      "javascript": "jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });",
+      "typescript": "jwt.verify(token, secret, { algorithms: ['HS256'] });"
+    }
+  },
+  "CWE-942": {
+    "cwe_id": "CWE-942",
+    "name": "Permissive Cross-Origin Resource Sharing Policy with Wildcard",
+    "owasp_category": "A05:2021 - Security Misconfiguration",
+    "description": "CORS headers are configured with Access-Control-Allow-Origin: '*' while handling sensitive user data, allowing any third-party malicious origin to issue cross-origin requests and read confidential responses.",
+    "typical_impact": "Confidential user data exfiltration across browser origins, bypassing SOP protections.",
+    "common_mitigations": [
+      "Specify explicit, authorized origin domains instead of a wildcard '*'.",
+      "Validate the incoming Origin header against an approved domain whitelist before returning Access-Control-Allow-Origin."
+    ],
+    "safe_code_idioms": {
+      "python": "allowed = os.environ.get('ALLOWED_ORIGIN', 'https://app.company.com')\nresponse.headers['Access-Control-Allow-Origin'] = allowed",
+      "javascript": "app.use(cors({ origin: process.env.ALLOWED_ORIGIN || 'https://example.com' }));",
+      "typescript": "cors({ origin: ['https://trusted.corp'], credentials: true });"
+    }
+  },
+  "CWE-611": {
+    "cwe_id": "CWE-611",
+    "name": "Improper Restriction of XML External Entity Reference ('XXE')",
+    "owasp_category": "A05:2021 - Security Misconfiguration",
+    "description": "An XML parser processes XML input containing external entity declarations (DOCTYPE ENTITY) without disabling DTD resolution or external entity fetching.",
+    "typical_impact": "Arbitrary file disclosure from the server filesystem (e.g. file:///etc/passwd), internal server-side request forgery (SSRF), and XML entity expansion denial of service (Billion Laughs attack).",
+    "common_mitigations": [
+      "Use defusedxml in Python to parse XML safely with external entities disabled by default.",
+      "Configure standard XML parsers to disable DTD processing and external entity resolution (resolve_entities=False, noent=False)."
+    ],
+    "safe_code_idioms": {
+      "python": "import defusedxml.ElementTree as ET\nroot = ET.fromstring(xml_text)",
+      "javascript": "libxmljs.parseXml(xmlString, { noent: false, dtdvalid: false });",
+      "typescript": "const doc = libxmljs.parseXml(xmlText, { noent: false });"
+    }
+  },
+  "CWE-1336": {
+    "cwe_id": "CWE-1336",
+    "name": "Improper Neutralization of Special Elements Used in a Template Engine ('SSTI')",
+    "owasp_category": "A03:2021 - Injection",
+    "description": "User input is directly concatenated into a template source string rather than passed as context parameters to the template renderer, allowing attackers to inject template directives (e.g. {{ ... }}) that access underlying Python objects and achieve remote code execution.",
+    "typical_impact": "Full server compromise via template sandbox escape and arbitrary remote command execution.",
+    "common_mitigations": [
+      "Pass user-controlled values strictly as context variables to render_template or render_template_string.",
+      "Never concatenate user input directly into the template definition string."
+    ],
+    "safe_code_idioms": {
+      "python": "render_template_string('Hello {{ name }}', name=user_input)",
+      "javascript": "ejs.render('Hello <%= name %>', { name: userInput });",
+      "typescript": "res.render('profile', { username: user.name });"
+    }
+  }
+}
