@@ -11,35 +11,27 @@ const config: Config = {
     extend: {
       colors: {
         canvas: {
-          DEFAULT: '#0A0B0D',
-          light: '#F8F9FA',
+          DEFAULT: '#070D18',
         },
         surface: {
-          DEFAULT: '#111317',
-          subtle: '#181B20',
-          elevated: '#1F232B',
-          light: '#FFFFFF',
-          'light-subtle': '#F1F3F5',
+          DEFAULT: '#0D1627',
+          subtle: '#132038',
+          elevated: '#1A2B49',
         },
         line: {
-          DEFAULT: 'rgba(255, 255, 255, 0.08)',
-          strong: 'rgba(255, 255, 255, 0.16)',
-          light: 'rgba(0, 0, 0, 0.08)',
-          'light-strong': 'rgba(0, 0, 0, 0.16)',
+          DEFAULT: 'rgba(148, 163, 184, 0.12)',
+          strong: 'rgba(245, 166, 35, 0.25)',
         },
         text: {
-          primary: '#E8EAED',
-          secondary: '#9BA1A6',
-          muted: '#5F6368',
-          'light-primary': '#1A1D20',
-          'light-secondary': '#5F6368',
-          'light-muted': '#80868B',
+          primary: '#F1F5F9',
+          secondary: '#94A3B8',
+          muted: '#64748B',
         },
         signal: {
-          DEFAULT: '#C6FF3D',
-          hover: '#B5F228',
-          dim: 'rgba(198, 255, 61, 0.12)',
-          dark: '#1B2E05',
+          DEFAULT: '#F5A623',
+          hover: '#FFB84D',
+          dim: 'rgba(245, 166, 35, 0.15)',
+          dark: '#3D2604',
         },
         severity: {
           critical: '#FF4D4D',

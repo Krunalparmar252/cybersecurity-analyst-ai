@@ -165,7 +165,7 @@ def build_grounded_context(
 
     # Format user prompt
     prompt_sections = [
-        f"### CANDIDATE FINDING TO REVIEW",
+        "### CANDIDATE FINDING TO REVIEW",
         f"- **Rule ID:** {finding.rule_id}",
         f"- **Vulnerability Class:** {finding.vuln_class}",
         f"- **CWE:** {cwe_id} ({cwe_info.get('name', 'Unknown') if cwe_info else 'Unknown'})",
@@ -175,7 +175,7 @@ def build_grounded_context(
         f"- **Detection Confidence:** {finding.confidence}",
         f"- **Corroborating Static Scanners:** {', '.join(corroborating) if corroborating else 'None (native only)'}",
         "",
-        f"### CWE KNOWLEDGE BASE SUMMARY",
+        "### CWE KNOWLEDGE BASE SUMMARY",
         f"{cwe_info.get('description', '') if cwe_info else ''}",
         f"**Typical Impact:** {cwe_info.get('typical_impact', '') if cwe_info else ''}",
         f"**Common Mitigations:** {'; '.join(cwe_info.get('common_mitigations', [])) if cwe_info else ''}",
@@ -192,12 +192,12 @@ def build_grounded_context(
         prompt_sections.append("")
 
     if imports:
-        prompt_sections.append(f"### IMPORTS IN SCOPE")
+        prompt_sections.append("### IMPORTS IN SCOPE")
         prompt_sections.append("\n".join(imports[:15]))
         prompt_sections.append("")
 
     if sanitizers:
-        prompt_sections.append(f"### POTENTIAL SANITIZERS / GUARDS IN SCOPE")
+        prompt_sections.append("### POTENTIAL SANITIZERS / GUARDS IN SCOPE")
         prompt_sections.append(f"Found mentions of: {', '.join(sanitizers)}")
         prompt_sections.append("")
 

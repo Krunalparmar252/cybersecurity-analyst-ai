@@ -6,8 +6,6 @@ import {
   Key,
   Sliders,
   Shield,
-  Sun,
-  Moon,
   Sparkles,
   Save,
   CheckCircle2,
@@ -17,8 +15,6 @@ import { useAppStore } from '@/lib/store';
 
 export default function SettingsPage() {
   const {
-    theme,
-    setTheme,
     motionPreference,
     setMotionPreference,
     offlineMode,
@@ -27,9 +23,8 @@ export default function SettingsPage() {
     setDynamicExploitMode,
   } = useAppStore();
 
-  const [provider, setProvider] = useState<'groq' | 'claude' | 'offline'>('groq');
+  const [provider, setProvider] = useState<'groq' | 'offline'>('groq');
   const [apiKey, setApiKey] = useState('gsk_••••••••••••••••••••••••••••••••');
-  const [model, setModel] = useState('llama-3.3-70b-versatile');
   const [saved, setSaved] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
@@ -49,7 +44,7 @@ export default function SettingsPage() {
           Engine &amp; Environment Settings
         </h1>
         <p className="mt-2 text-xs text-text-secondary leading-relaxed">
-          Manage LLM provider credentials, AST rule-pack defaults, presentation themes, and motion constraints.
+          Manage LLM provider credentials, AST rule-pack defaults, and motion constraints.
         </p>
       </div>
 
@@ -71,7 +66,7 @@ export default function SettingsPage() {
             <span className="text-[11px] text-text-muted">A2A Handoff Agent</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => {
@@ -84,24 +79,8 @@ export default function SettingsPage() {
                   : 'bg-canvas/50 border-line text-text-secondary hover:text-text-primary'
               }`}
             >
-              <div className="font-semibold mb-1">Groq (Llama 3.3)</div>
-              <div className="text-[10px] text-text-muted">Ultra-fast inference (default)</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setProvider('claude');
-                setOfflineMode(false);
-              }}
-              className={`p-3 rounded border text-left flex flex-col justify-between transition-colors ${
-                provider === 'claude' && !offlineMode
-                  ? 'bg-signal/15 border-signal text-signal'
-                  : 'bg-canvas/50 border-line text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              <div className="font-semibold mb-1">Anthropic (Claude 3.5)</div>
-              <div className="text-[10px] text-text-muted">High-depth semantic analysis</div>
+              <div className="font-semibold mb-1">Groq (Llama 3.3 / GPT-OSS)</div>
+              <div className="text-[10px] text-text-muted">High-speed structured LLM reasoning (default)</div>
             </button>
 
             <button
@@ -116,8 +95,8 @@ export default function SettingsPage() {
                   : 'bg-canvas/50 border-line text-text-secondary hover:text-text-primary'
               }`}
             >
-              <div className="font-semibold mb-1">Offline (0-Key)</div>
-              <div className="text-[10px] text-text-muted">Deterministic regex fallback</div>
+              <div className="font-semibold mb-1">Offline Deterministic (0-Key)</div>
+              <div className="text-[10px] text-text-muted">Zero-network AST taint analysis &amp; CWE knowledge base</div>
             </button>
           </div>
 
@@ -125,7 +104,7 @@ export default function SettingsPage() {
             <div className="space-y-4 pt-2">
               <div>
                 <label className="block text-text-secondary text-[11px] mb-1.5 uppercase">
-                  API Key ({provider.toUpperCase()})
+                  API Key (GROQ)
                 </label>
                 <input
                   type="password"
@@ -141,7 +120,7 @@ export default function SettingsPage() {
                 </label>
                 <input
                   type="text"
-                  value={provider === 'groq' ? 'llama-3.3-70b-versatile' : 'claude-3-5-sonnet-20241022'}
+                  value="llama-3.3-70b-versatile"
                   readOnly
                   className="w-full px-3 py-2 bg-canvas/40 border border-hairline text-text-muted rounded outline-none"
                 />
@@ -160,41 +139,7 @@ export default function SettingsPage() {
             <span className="text-[11px] text-text-muted">60 FPS Standards</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Theme Toggle */}
-            <div className="p-4 bg-canvas/40 border border-hairline rounded flex items-center justify-between">
-              <div>
-                <div className="font-semibold text-text-primary">Color Theme</div>
-                <div className="text-[11px] text-text-muted">
-                  Dark canvas default or high-contrast light parity
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTheme('dark')}
-                  className={`px-3 py-1.5 rounded text-xs border ${
-                    theme === 'dark'
-                      ? 'bg-signal text-canvas font-semibold border-signal'
-                      : 'bg-surface text-text-muted border-line'
-                  }`}
-                >
-                  Dark
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('light')}
-                  className={`px-3 py-1.5 rounded text-xs border ${
-                    theme === 'light'
-                      ? 'bg-signal text-canvas font-semibold border-signal'
-                      : 'bg-surface text-text-muted border-line'
-                  }`}
-                >
-                  Light
-                </button>
-              </div>
-            </div>
-
+          <div className="max-w-xl">
             {/* Motion Preference */}
             <div className="p-4 bg-canvas/40 border border-hairline rounded flex items-center justify-between">
               <div>

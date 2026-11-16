@@ -42,6 +42,9 @@ def scrub_text(text: str) -> str:
         whole, val = m.group(0), m.group(1)
         if "<len=" in val:  # already redacted
             return whole
+        # Placeholders / format-string expressions (e.g. {password}, ${token}) are not secrets
+        if (val.startswith("{") and val.endswith("}")) or (val.startswith("${") and val.endswith("}")):
+            return whole
         return whole.replace(val, redact_value(val))
 
     text = AWS_SECRET_RE.sub(_inner, text)

@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, ShieldAlert, Cpu, Terminal, FileCode, Sliders, Moon, Sun, ArrowRight, CornerDownLeft } from 'lucide-react';
+import { Search, ShieldAlert, Cpu, Terminal, FileCode, Sliders, ArrowRight, CornerDownLeft } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { MOCK_FINDINGS, MOCK_SCANS } from '@/data/mock/security-data';
 
 export default function CommandPalette() {
   const router = useRouter();
-  const { commandPaletteOpen, setCommandPaletteOpen, toggleTheme, theme } = useAppStore();
+  const { commandPaletteOpen, setCommandPaletteOpen } = useAppStore();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +48,6 @@ export default function CommandPalette() {
     { id: 'act-reports', title: 'Audit Reports & Cryptographic Seals', category: 'Navigation', icon: FileCode, action: () => router.push('/reports') },
     { id: 'act-arch', title: 'Interactive System Architecture', category: 'Navigation', icon: Cpu, action: () => router.push('/architecture') },
     { id: 'act-settings', title: 'Engine & Provider Settings', category: 'Navigation', icon: Sliders, action: () => router.push('/settings') },
-    { id: 'act-theme', title: `Toggle Theme (${theme === 'dark' ? 'Light' : 'Dark'})`, category: 'Preferences', icon: theme === 'dark' ? Sun : Moon, action: () => toggleTheme() },
   ];
 
   // Dynamic search items from findings & scans

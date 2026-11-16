@@ -52,7 +52,7 @@ function NodeNetwork() {
     <group>
       <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
         <sphereGeometry args={[1, 16, 16]} />
-        <meshBasicMaterial color="#C6FF3D" transparent opacity={0.65} />
+        <meshBasicMaterial color="#F5A623" transparent opacity={0.65} />
       </instancedMesh>
     </group>
   );

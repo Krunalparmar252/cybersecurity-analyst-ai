@@ -40,8 +40,8 @@ export default function CustomCursor() {
         isHovering = true;
         gsap.to(cursor, {
           scale: 1.75,
-          borderColor: '#C6FF3D',
-          backgroundColor: 'rgba(198, 255, 61, 0.08)',
+          borderColor: '#F5A623',
+          backgroundColor: 'rgba(245, 166, 35, 0.12)',
           duration: 0.2,
           overwrite: 'auto',
         });

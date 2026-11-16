@@ -87,7 +87,7 @@ export default function ArchitecturePage() {
             {/* Bus Central Trunk */}
             <path
               d="M 50 120 L 550 120"
-              stroke="#C6FF3D"
+              stroke="#F5A623"
               strokeWidth="2"
               strokeDasharray="6 6"
               className="animate-pulse-subtle"
@@ -99,7 +99,7 @@ export default function ArchitecturePage() {
             <line x1="420" y1="20" x2="420" y2="120" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
             <line x1="520" y1="120" x2="520" y2="220" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
             {/* Bus Packet */}
-            <circle cx="300" cy="120" r="5" fill="#C6FF3D" />
+            <circle cx="300" cy="120" r="5" fill="#F5A623" />
           </svg>
 
           {/* Modules Grid */}

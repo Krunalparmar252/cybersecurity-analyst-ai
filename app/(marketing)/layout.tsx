@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield, Terminal, Search, Sun, Moon, ArrowRight, Github } from 'lucide-react';
+import { Shield, Terminal, Search, ArrowRight, Github } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import Magnetic from '@/components/motion/Magnetic';
 import SmoothScroll from '@/components/motion/SmoothScroll';
@@ -12,7 +12,7 @@ import RouteTransition from '@/components/motion/RouteTransition';
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { theme, toggleTheme, setCommandPaletteOpen } = useAppStore();
+  const { setCommandPaletteOpen } = useAppStore();
 
   return (
     <SmoothScroll>
@@ -82,15 +82,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               <Search className="w-3.5 h-3.5" />
               <span>Search</span>
               <kbd className="text-[10px] bg-canvas px-1 rounded border border-line">⌘K</kbd>
-            </button>
-
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-surface border border-transparent hover:border-line transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             {/* Launch Console CTA */}

@@ -105,7 +105,7 @@ export default function PrincipleCompare() {
               LLM confirms, scores &amp; patches
             </h3>
             <p className="text-sm text-text-secondary leading-relaxed">
-              Llama-3.3-70B / Claude analyzes candidate findings, evaluates exploitability, writes non-regressive diffs, and triggers automated sandbox re-verification.
+              Llama-3.3-70B / Groq analyzes candidate findings, evaluates exploitability, writes non-regressive diffs, and triggers automated sandbox re-verification.
             </p>
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2 text-text-primary">
@@ -180,7 +180,7 @@ export default function PrincipleCompare() {
               LLM confirms, scores &amp; patches
             </h3>
             <p className="mt-2 text-sm text-text-secondary leading-relaxed">
-              Llama-3.3-70B / Claude analyzes candidate findings, evaluates exploitability, writes non-regressive
+              Llama-3.3-70B / Groq analyzes candidate findings, evaluates exploitability, writes non-regressive
               diffs, and triggers automated sandbox re-verification.
             </p>
 

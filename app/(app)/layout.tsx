@@ -13,8 +13,6 @@ import {
   Workflow,
   Settings,
   Search,
-  Sun,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   CheckCircle2,
@@ -46,8 +44,6 @@ const NAV_ITEMS: NavItem[] = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const {
-    theme,
-    toggleTheme,
     setCommandPaletteOpen,
     sidebarCollapsed,
     toggleSidebar,
@@ -243,14 +239,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Search className="w-3.5 h-3.5" />
               <span>Search findings, rules, logs...</span>
               <kbd className="text-xs bg-canvas px-1.5 py-0.5 rounded border border-line font-mono">⌘K</kbd>
-            </button>
-
-            <button
-              onClick={toggleTheme}
-              className="w-8 h-8 flex items-center justify-center rounded text-text-muted hover:text-text-primary hover:bg-surface border border-transparent hover:border-line transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         </header>

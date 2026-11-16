@@ -10,8 +10,7 @@ export default function MetricsAndTeam() {
   const techStack = [
     'Python 3.12',
     'Tree-sitter AST',
-    'Groq (Llama-3.3-70B)',
-    'Claude 3.5 Sonnet',
+    'Groq (Llama-3.3-70B / GPT-OSS)',
     'LangGraph',
     'SQLite Taint Sinks',
     'HMAC-SHA256 Audit Chain',
@@ -184,7 +183,7 @@ export default function MetricsAndTeam() {
               Zero hallucination. <span className="font-serif italic font-normal">Provable security.</span>
             </h2>
             <p className="text-base text-text-secondary max-w-lg mx-auto leading-relaxed">
-              Run offline with deterministic rules, or engage Groq and Claude with empirical sandbox patch verification.
+              Run offline with deterministic rules, or engage Groq with empirical sandbox patch verification.
             </p>
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">

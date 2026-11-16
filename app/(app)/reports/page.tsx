@@ -166,7 +166,7 @@ export default function ReportsPage() {
                   y1="2"
                   x2="600"
                   y2="2"
-                  stroke="#C6FF3D"
+                  stroke="#F5A623"
                   strokeWidth="1.5"
                   strokeDasharray="6 6"
                 />

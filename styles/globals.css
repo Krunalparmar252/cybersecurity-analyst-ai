@@ -7,33 +7,21 @@
   --font-geist-mono: 'Geist Mono', monospace;
   --font-instrument-serif: 'Instrument Serif', Georgia, serif;
 
-  --bg-canvas: #0A0B0D;
-  --bg-surface: #111317;
-  --bg-surface-subtle: #181B20;
-  --bg-surface-elevated: #1F232B;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #F0F2F5;
-  --text-secondary: #C4CAD1;
-  --text-muted: #9BA3AD;
-  --signal: #C6FF3D;
-  --signal-dim: rgba(198, 255, 61, 0.12);
-  --signal-hover: #B5F228;
-}
+  /* Midnight Navy Canvas & Surfaces */
+  --bg-canvas: #070D18;
+  --bg-surface: #0D1627;
+  --bg-surface-subtle: #132038;
+  --bg-surface-elevated: #1A2B49;
+  --line: rgba(148, 163, 184, 0.12);
+  --line-strong: rgba(245, 166, 35, 0.25);
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
 
-.light {
-  --bg-canvas: #F8F9FA;
-  --bg-surface: #FFFFFF;
-  --bg-surface-subtle: #F1F3F5;
-  --bg-surface-elevated: #E9ECEF;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --text-primary: #1A1D20;
-  --text-secondary: #495057;
-  --text-muted: #6C757D;
-  --signal: #16A34A;
-  --signal-dim: rgba(22, 163, 74, 0.12);
-  --signal-hover: #15803D;
+  /* Saffron Gold Signal / Accent */
+  --signal: #F5A623;
+  --signal-dim: rgba(245, 166, 35, 0.15);
+  --signal-hover: #FFB84D;
 }
 
 * {
@@ -113,7 +101,7 @@ html, body {
 /* Selection */
 ::selection {
   background-color: var(--signal);
-  color: #0A0B0D;
+  color: #070D18;
 }
 
 /* Lenis smooth scrolling */

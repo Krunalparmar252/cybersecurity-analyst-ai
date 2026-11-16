@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 interface AppState {
-  theme: 'dark' | 'light';
+  theme: 'dark';
   motionPreference: 'full' | 'reduced';
   commandPaletteOpen: boolean;
   activeScanId: string | null;
@@ -9,8 +9,7 @@ interface AppState {
   dynamicExploitMode: boolean;
   sidebarCollapsed: boolean;
 
-  setTheme: (theme: 'dark' | 'light') => void;
-  toggleTheme: () => void;
+  setTheme: (theme?: 'dark') => void;
   setMotionPreference: (pref: 'full' | 'reduced') => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setActiveScanId: (id: string | null) => void;
@@ -28,29 +27,12 @@ export const useAppStore = create<AppState>((set) => ({
   dynamicExploitMode: true,
   sidebarCollapsed: false,
 
-  setTheme: (theme) => {
+  setTheme: () => {
     if (typeof document !== 'undefined') {
-      if (theme === 'light') {
-        document.documentElement.classList.add('light');
-      } else {
-        document.documentElement.classList.remove('light');
-      }
+      document.documentElement.classList.remove('light');
     }
-    set({ theme });
+    set({ theme: 'dark' });
   },
-
-  toggleTheme: () =>
-    set((state) => {
-      const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-      if (typeof document !== 'undefined') {
-        if (nextTheme === 'light') {
-          document.documentElement.classList.add('light');
-        } else {
-          document.documentElement.classList.remove('light');
-        }
-      }
-      return { theme: nextTheme };
-    }),
 
   setMotionPreference: (motionPreference) => set({ motionPreference }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),

@@ -204,7 +204,7 @@ export default function PinnedPipeline() {
                 cx="20"
                 cy="30"
                 r="6"
-                fill="#C6FF3D"
+                fill="#F5A623"
               />
             </svg>
 
