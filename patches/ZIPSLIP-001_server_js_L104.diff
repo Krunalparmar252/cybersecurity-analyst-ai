@@ -1,0 +1,27 @@
+--- a/server.js
++++ b/server.js
+@@ -5,6 +5,7 @@
+ const ejs = require('ejs');
+ const libxmljs = require('libxmljs');
+ const AdmZip = require('adm-zip');
++const path = require('path');
+ 
+ const app = express();
+ app.use(express.json());
+@@ -101,7 +102,15 @@
+ function unpackArchive(zipPath, outDir) {
+   const zip = new AdmZip(zipPath);
+   // 11. ZIPSLIP-001 (Line 104)
+-  zip.extractAllTo(outDir);
++  // Validate archive entry paths to prevent Zip Slip vulnerability
++  const _resolvedDest = path.resolve(outDir);
++  zip.getEntries().forEach(_entry => {
++      const _entryTarget = path.resolve(_resolvedDest, _entry.entryName);
++      if (!_entryTarget.startsWith(_resolvedDest)) {
++          throw new Error(`Zip slip path traversal detected in entry: ${_entry.entryName}`);
++      }
++  });
++  zip.extractAllTo(_resolvedDest);
+ }
+ 
+ function safeUnpackArchive(zipPath, outDir) {

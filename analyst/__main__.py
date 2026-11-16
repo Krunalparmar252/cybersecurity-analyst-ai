@@ -91,6 +91,16 @@ def cli():
     ),
 )
 @click.option(
+    "--fix",
+    is_flag=True,
+    help="Apply verified, safe-to-autoapply patches directly to source files (creates .orig backups).",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Simulate patch application without modifying any files (used with --fix).",
+)
+@click.option(
     "--incremental",
     is_flag=True,
     help=(
@@ -104,7 +114,7 @@ def cli():
     default="native,bandit,semgrep",
     help="Comma-separated scanners to run: native,bandit,semgrep (default: native plus any available)",
 )
-def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, incremental, scanners="native,bandit,semgrep", auto_apply=False):
+def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, incremental, scanners="native,bandit,semgrep", auto_apply=False, fix=False, dry_run=False):
     """Scan a local repository or git URL for security vulnerabilities.
 
     REPO_PATH accepts either a local directory path or a git URL
@@ -216,40 +226,31 @@ def scan(repo_path, output, artifacts, verbose, fmt, engine, offline, dynamic, i
 
 
 
-    if auto_apply:
-        import json
+    if fix or auto_apply:
         from pathlib import Path
-        from analyst.reasoning.patch_loop import apply_patch_to_text
+        from analyst.patching.export import apply_verified_patches
+
         target_dir = Path(repo_path)
         if not target_dir.exists() or not target_dir.is_dir():
-            console.print(f"[bold yellow][!] --apply skipped:[/bold yellow] '{repo_path}' is a remote git URL. Clone locally first to apply.")
+            console.print(f"[bold yellow][!] --fix skipped:[/bold yellow] '{repo_path}' is a remote git URL. Clone locally first to apply.")
         else:
             art_dir = Path(artifacts) if artifacts else Path("artifacts")
-            cf_path = art_dir / "confirmed_findings.json"
-            if cf_path.exists():
-                try:
-                    findings_list = json.loads(cf_path.read_text(encoding="utf-8"))
-                    applied_count = 0
-                    for f in findings_list:
-                        diff = f.get("patch_diff")
-                        rel_file = f.get("file")
-                        if diff and rel_file:
-                            fpath = target_dir / rel_file
-                            if fpath.exists():
-                                orig = fpath.read_text(encoding="utf-8")
-                                try:
-                                    patched = apply_patch_to_text(orig, diff)
-                                    bak = fpath.with_suffix(fpath.suffix + ".orig")
-                                    if not bak.exists():
-                                        bak.write_text(orig, encoding="utf-8")
-                                    fpath.write_text(patched, encoding="utf-8")
-                                    applied_count += 1
-                                    console.print(f"  [bold green][APPLIED][/bold green] Patched {rel_file} ({f.get('rule_id')})")
-                                except Exception as e:
-                                    console.print(f"  [yellow][SKIP][/yellow] {rel_file}: {e}")
-                    console.print(f"[bold green][*] Successfully auto-applied {applied_count} verified patch(es) to {repo_path}[/bold green]\n")
-                except Exception as exc:
-                    console.print(f"[bold red][!] Error during auto-apply:[/bold red] {exc}")
+            patches_dir = art_dir / "patches" if (art_dir / "patches").exists() else Path("patches")
+            applied_count, logs = apply_verified_patches(target_dir, patches_dir, dry_run=dry_run)
+            for log_line in logs:
+                if "[APPLIED]" in log_line:
+                    console.print(f"  [bold green]{log_line}[/bold green]")
+                elif "[DRY-RUN]" in log_line:
+                    console.print(f"  [cyan]{log_line}[/cyan]")
+                elif "[SKIP" in log_line:
+                    console.print(f"  [yellow]{log_line}[/yellow]")
+                else:
+                    console.print(f"  {log_line}")
+
+            if dry_run:
+                console.print(f"\n[cyan][*] Dry-run complete. {applied_count} patch(es) ready to auto-apply.[/cyan]\n")
+            else:
+                console.print(f"\n[bold green][*] Successfully applied {applied_count} verified patch(es) to {repo_path}.[/bold green]\n")
 
 
 @cli.command()

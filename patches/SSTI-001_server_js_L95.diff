@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -92,7 +92,7 @@
+ app.get('/render', (req, res) => {
+   const userTemplate = req.query.tpl || 'Hello';
+   // 10. SSTI-001 (Line 95)
+-  const html = ejs.render(userTemplate, { name: 'guest' });
++  const html = ejs.render('<%= content %>', Object.assign({ name: 'guest' }, { content: userTemplate }));
+   // SAFE: static template with kwargs
+   const safeHtml = ejs.render('<h1><%= name %></h1>', { name: userTemplate });
+   res.send(html);

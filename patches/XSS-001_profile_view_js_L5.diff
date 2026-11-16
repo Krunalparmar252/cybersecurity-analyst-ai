@@ -1,0 +1,11 @@
+--- a/profile_view.js
++++ b/profile_view.js
+@@ -2,7 +2,7 @@
+ 
+ // SEEDED BUG: unsanitised HTML from props (XSS-001)
+ export const Bio = ({ html }) => (
+-    <div dangerouslySetInnerHTML={{ __html: html }} />  // GT:XSS-001
++    <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />  // GT:XSS-001
+ );
+ 
+ // SAFE: sanitised, must NOT fire

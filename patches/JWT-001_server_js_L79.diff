@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -76,7 +76,7 @@
+ app.post('/jwt_verify', (req, res) => {
+   const token = req.body.token;
+   // 8. JWT-001 (Line 79)
+-  const decoded = jwt.verify(token, 'key', { algorithms: ['none'] });
++  const decoded = jwt.verify(token, 'key', { algorithms: ['HS256'] });
+   // SAFE: standard HS256
+   const safeDecoded = jwt.verify(token, 'key', { algorithms: ['HS256'] });
+   res.json({ decoded });

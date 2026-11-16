@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -20,7 +20,7 @@
+ const two = eval('1 + 1');  // SAFE
+ 
+ // SEEDED BUG: EJS unescaped output (XSS-003)
+-const commentView = "<p><%- comment %></p>";  // GT:XSS-003
++const commentView = "<p><%= comment %></p>";  // GT:XSS-003
+ 
+ // SEEDED BUGS: more hardcoded secrets (public doc examples / random fakes)
+ const awsAccessKeyId = "AKIAIOSFODNN7EXAMPLE";  // GT:SECRET-001

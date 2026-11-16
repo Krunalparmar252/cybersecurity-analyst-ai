@@ -52,6 +52,7 @@ demo_backup/
 !PHASE1_REPORT.md
 !PHASE2_REPORT.md
 !BENCHMARK_REPORT.md
+!PHASE4_REPORT.md
 benchmarks/repos/
 *.integrity.json
 tmp_r.md

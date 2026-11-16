@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -32,7 +32,7 @@
+ app.get('/hash_token', (req, res) => {
+   const token = req.query.token || '';
+   // 3. CRYPTO-001 (Line 35)
+-  const authKey = crypto.createHash('md5').update(token).digest('hex');
++  const authKey = crypto.createHash('sha256').update(token).digest('hex');
+   // SAFE tricky negative: content file checksum
+   const fileHash = crypto.createHash('md5').update('static_content').digest('hex');
+   res.send({ authKey, fileHash });

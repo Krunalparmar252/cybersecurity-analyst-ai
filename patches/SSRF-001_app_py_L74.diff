@@ -1,0 +1,24 @@
+--- a/app.py
++++ b/app.py
+@@ -2,6 +2,7 @@
+ import requests
+ from flask import Flask, request, make_response, render_template_string
+ from werkzeug.security import check_password_hash
++from urllib.parse import urlparse
+ 
+ app = Flask(__name__)
+ 
+@@ -71,6 +72,13 @@
+ @app.route("/fetch_url")
+ def fetch_user_url():
+     target = request.args.get("url", "")
++    # Validate target URL against scheme and domain allowlist to prevent SSRF
++    _parsed_url = urlparse(target)
++    if _parsed_url.scheme not in ('http', 'https') or not _parsed_url.netloc:
++        raise ValueError("Invalid URL scheme: only http/https allowed")
++    ALLOWED_HOSTS = os.environ.get('ALLOWED_SSRF_HOSTS', 'api.trusted.com,internal-service.local').split(',')
++    if _parsed_url.hostname not in ALLOWED_HOSTS and not any(_parsed_url.hostname.endswith('.' + h) for h in ALLOWED_HOSTS if h):
++        raise PermissionError("Access to destination host is not permitted by SSRF policy")
+     response = requests.get(target)
+     return {"status": response.status_code, "data": response.text[:100]}
+ 

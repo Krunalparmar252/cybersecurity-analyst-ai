@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -115,7 +115,7 @@
+ }
+ 
+ // 12. CONFIG-001 (Line 118)
+-app.set('env', 'development');
++app.set('env', process.env.NODE_ENV || 'production');
+ 
+ app.listen(3000, () => {
+   console.log('Server running on 3000');

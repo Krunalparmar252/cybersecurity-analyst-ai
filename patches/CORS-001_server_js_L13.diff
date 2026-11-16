@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -10,7 +10,7 @@
+ app.use(express.json());
+ 
+ // 1. CORS-001 (Line 14)
+-app.use(cors({ origin: '*', credentials: true }));
++app.use(cors({ origin: process.env.ALLOWED_CORS_ORIGIN || 'https://trusted.example.com', credentials: true }));
+ // SAFE: app.use(cors({ origin: 'https://trusted.app.com', credentials: true }));
+ 
+ const ALLOWED_URLS = ['https://trusted.com/callback', 'https://example.com'];

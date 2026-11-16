@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -121,7 +121,7 @@
+ // SEEDED BUG 8: Insecure Deserialization via node-serialize (DESER-003)
+ app.post('/api/unserialize', (req, res) => {
+     const payload = req.body.payload;
+-    const restored = serialize.unserialize(payload);
++    const restored = JSON.parse(payload);
+     res.json({ result: restored });
+ });
+ 

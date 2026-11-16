@@ -1,0 +1,17 @@
+--- a/app.py
++++ b/app.py
+@@ -12,11 +12,12 @@
+     password = request.form.get("password")
+     
+     # SEEDED BUG 2: SQL Injection
+-    query = f"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'"
++    query = "SELECT * FROM users WHERE username = ? AND password = ?"
++    query_params = (username, password)
+     
+     conn = sqlite3.connect("database.db")
+     cursor = conn.cursor()
+-    cursor.execute(query)
++    cursor.execute(query, query_params)
+     user = cursor.fetchone()
+     
+     return {"status": "success" if user else "failed"}

@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -45,7 +45,7 @@
+ def weak_cipher():
+     key = b"12345678"
+     # 4. CRYPTO-002 (Line 45)
+-    cipher = ARC4.new(key)
++    cipher = AES.new(key, AES.MODE_GCM)
+     # SAFE: AES-GCM mode
+     safe_cipher = AES.new(b"1234567812345678", AES.MODE_GCM, nonce=b"123456781234")
+     return "encrypted"

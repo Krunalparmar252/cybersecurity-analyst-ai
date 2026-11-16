@@ -1,0 +1,18 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import sqlite3
+ from flask import Flask, request
++from markupsafe import escape
+ 
+ app = Flask(__name__)
+ 
+@@ -25,7 +26,7 @@
+ def profile():
+     bio = request.args.get("bio", "")
+     # SEEDED BUG 3: Reflected XSS
+-    return f"<h1>User Profile</h1><div>{bio}</div>"
++    return "<h1>User Profile</h1><div>" + escape(bio) + "</div>"
+ 
+ # SEEDED BUG 4: SQL Injection via %-formatting (SQLI-002)
+ @app.route("/search")

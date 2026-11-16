@@ -1,0 +1,106 @@
+{
+  "total_patches": 3,
+  "validated_patches": 3,
+  "safe_to_autoapply": 2,
+  "patches": [
+    {
+      "rule_id": "XSS-001",
+      "file": "profile_view.js",
+      "line": 5,
+      "diff_file": "XSS-001_profile_view_js_L5.diff",
+      "patch_valid": true,
+      "safe_to_autoapply": true,
+      "explanation": "Wrapped unsanitized dangerouslySetInnerHTML property in DOMPurify.sanitize(). (No LLM client available; deterministic analysis only.)",
+      "validation_gate": {
+        "gate_1_parses": {
+          "status": "passed",
+          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+        },
+        "gate_2_finding_cleared": {
+          "status": "passed",
+          "detail": "Finding XSS-001 cleared; no new security findings introduced."
+        },
+        "gate_3_minimal_diff": {
+          "status": "passed",
+          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
+        },
+        "gate_4_tests": {
+          "status": "skipped",
+          "detail": "No test suite detected in target project."
+        },
+        "gate_5_exploit": {
+          "status": "skipped",
+          "detail": "Dynamic exploit verification agent not configured for this scan run."
+        },
+        "patch_valid": true,
+        "summary": "Patch passed all applicable validation gates."
+      }
+    },
+    {
+      "rule_id": "SQLI-001",
+      "file": "server.js",
+      "line": 8,
+      "diff_file": "SQLI-001_server_js_L8.diff",
+      "patch_valid": true,
+      "safe_to_autoapply": true,
+      "explanation": "Converted template literal query into parameterized query with parameters array. (No LLM client available; deterministic analysis only.)",
+      "validation_gate": {
+        "gate_1_parses": {
+          "status": "passed",
+          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+        },
+        "gate_2_finding_cleared": {
+          "status": "passed",
+          "detail": "Finding SQLI-001 cleared; no new security findings introduced."
+        },
+        "gate_3_minimal_diff": {
+          "status": "passed",
+          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
+        },
+        "gate_4_tests": {
+          "status": "skipped",
+          "detail": "No test suite detected in target project."
+        },
+        "gate_5_exploit": {
+          "status": "skipped",
+          "detail": "Dynamic exploit verification agent not configured for this scan run."
+        },
+        "patch_valid": true,
+        "summary": "Patch passed all applicable validation gates."
+      }
+    },
+    {
+      "rule_id": "DESER-002",
+      "file": "server.js",
+      "line": 15,
+      "diff_file": "DESER-002_server_js_L15.diff",
+      "patch_valid": true,
+      "safe_to_autoapply": false,
+      "explanation": "Replaced unsafe eval() code execution with JSON.parse(). (No LLM client available; deterministic analysis only.)",
+      "validation_gate": {
+        "gate_1_parses": {
+          "status": "passed",
+          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+        },
+        "gate_2_finding_cleared": {
+          "status": "passed",
+          "detail": "Finding DESER-002 cleared; no new security findings introduced."
+        },
+        "gate_3_minimal_diff": {
+          "status": "passed",
+          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
+        },
+        "gate_4_tests": {
+          "status": "skipped",
+          "detail": "No test suite detected in target project."
+        },
+        "gate_5_exploit": {
+          "status": "skipped",
+          "detail": "Dynamic exploit verification agent not configured for this scan run."
+        },
+        "patch_valid": true,
+        "summary": "Patch passed all applicable validation gates."
+      }
+    }
+  ]
+}

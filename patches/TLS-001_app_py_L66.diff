@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -63,7 +63,7 @@
+ @app.route("/fetch_data")
+ def insecure_tls():
+     # 6. TLS-001 (Line 63)
+-    resp = requests.get("https://internal.service/api", verify=False)
++    resp = requests.get("https://internal.service/api", verify=True)
+     # SAFE: verify enabled
+     safe_resp = requests.get("https://api.github.com/status", verify=True)
+     return "ok"

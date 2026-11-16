@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -85,7 +85,7 @@
+ app.post('/xml', (req, res) => {
+   const xmlData = req.body.xml;
+   // 9. XXE-001 (Line 88)
+-  const doc = libxmljs.parseXml(xmlData, { noent: true });
++  const doc = libxmljs.parseXml(xmlData, { noent: false });
+   res.send('xml parsed');
+ });
+ 

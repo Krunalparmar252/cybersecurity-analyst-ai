@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -72,7 +72,7 @@
+ def insecure_cookie():
+     resp = make_response("pref saved")
+     # 7. CONFIG-002 (Line 72)
+-    resp.set_cookie("user_pref", "dark_mode", httponly=False)
++    resp.set_cookie("user_pref", "dark_mode", httponly=True, secure=True, samesite='Lax')
+     # SAFE: hardened cookie
+     resp.set_cookie("auth_session", "xyz", httponly=True, secure=True, samesite="Lax")
+     return resp

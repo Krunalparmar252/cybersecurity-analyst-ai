@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -12,7 +12,7 @@
+ 
+ // SEEDED BUG: eval() of request input (DESER-002)
+ app.post('/calc', (req, res) => {
+-    const result = eval(req.body.expr);  // GT:DESER-002-eval
++    const result = JSON.parse(req.body.expr);  // GT:DESER-002-eval
+     res.json({ result });
+ });
+ 

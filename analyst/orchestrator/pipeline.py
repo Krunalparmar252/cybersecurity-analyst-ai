@@ -734,6 +734,18 @@ def _run_pipeline_on_local_path(
             (artifact_path / "confirmed_findings.json").write_text(
                 json.dumps([r.to_dict() for r in verify_results], indent=2)
             )
+            from analyst.patching.export import export_patches
+            try:
+                export_patches(verify_results, artifact_path / "patches")
+                export_patches(verify_results, Path("patches"))
+            except Exception:
+                pass
+        else:
+            from analyst.patching.export import export_patches
+            try:
+                export_patches(verify_results, Path("patches"))
+            except Exception:
+                pass
 
         needs_human = [r for r in verify_results if r.loop_status in HUMAN_ATTENTION_STATUSES]
         retried = [r for r in verify_results if r.attempts > 1]

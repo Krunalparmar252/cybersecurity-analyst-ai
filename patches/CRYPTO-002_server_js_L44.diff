@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -41,7 +41,7 @@
+ app.get('/cipher', (req, res) => {
+   const key = Buffer.alloc(8);
+   // 4. CRYPTO-002 (Line 44)
+-  const cipher = crypto.createCipheriv('des-ecb', key, null);
++  const cipher = crypto.createCipheriv('aes-256-gcm', key, null);
+   // SAFE: aes-256-gcm
+   const safeCipher = crypto.createCipheriv('aes-256-gcm', Buffer.alloc(32), Buffer.alloc(12));
+   res.send('cipher initialized');

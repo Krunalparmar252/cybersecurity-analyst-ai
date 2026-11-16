@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -36,7 +36,7 @@
+ def weak_crypto_hash():
+     token = request.args.get("token", "")
+     # 3. CRYPTO-001 (Line 36)
+-    auth_token = hashlib.md5(token.encode()).hexdigest()
++    auth_token = hashlib.sha256(token.encode()).hexdigest()
+     # SAFE tricky negative: non-security cache key
+     cache_key = hashlib.md5(b"cache_response_page_1").hexdigest()
+     return f"{auth_token}:{cache_key}"

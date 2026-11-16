@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -67,7 +67,7 @@
+ 
+ app.get('/cookie', (req, res) => {
+   // 7. CONFIG-002 (Line 70)
+-  res.cookie('theme_pref', 'dark', { httpOnly: false });
++  res.cookie('theme_pref', 'dark', { httpOnly: true, secure: true, sameSite: 'lax' });
+   // SAFE: hardened cookie
+   res.cookie('session_id', 'xyz', { httpOnly: true, secure: true, sameSite: 'strict' });
+   res.send('cookie set');

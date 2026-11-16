@@ -1,0 +1,12 @@
+--- a/app.py
++++ b/app.py
+@@ -23,6 +23,9 @@
+ def open_redirect():
+     target = request.args.get("url", "/")
+     # 2. REDIR-001 (Line 24)
++    # Validate redirect URL is a safe local relative path to prevent open redirect
++    if not (target.startswith('/') and not target.startswith('//')):
++        target = "/"
+     return redirect(target)
+ 
+ @app.route("/redirect_safe")

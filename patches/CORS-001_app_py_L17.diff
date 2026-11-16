@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -14,7 +14,7 @@
+ app = Flask(__name__)
+ 
+ # 1. CORS-001 (Line 16)
+-CORS(app, supports_credentials=True, origins="*")
++CORS(app, supports_credentials=True, origins=os.environ.get("ALLOWED_CORS_ORIGIN", "https://trusted.example.com"))
+ # SAFE: CORS(app, supports_credentials=True, origins=["https://app.example.com"])
+ 
+ ALLOWED_DOMAINS = ["https://trusted.com", "https://example.com"]

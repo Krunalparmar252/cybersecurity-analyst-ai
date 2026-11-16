@@ -1,0 +1,13 @@
+--- a/server.js
++++ b/server.js
+@@ -18,7 +18,9 @@
+ app.get('/redirect', (req, res) => {
+   const target = req.query.url;
+   // 2. REDIR-001 (Line 22)
+-  res.redirect(target);
++  // Validate redirect destination to prevent open redirection
++  const _safeDest = (target.startsWith('/') && !target.startsWith('//')) ? target : '/';
++  res.redirect(_safeDest);
+ });
+ 
+ app.get('/redirect_safe', (req, res) => {

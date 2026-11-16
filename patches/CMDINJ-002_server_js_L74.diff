@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -71,7 +71,7 @@
+ // SEEDED BUG 6: Command Injection via child_process.exec (CMDINJ-002)
+ app.get('/api/ping', (req, res) => {
+     const host = req.query.host;
+-    child_process.exec(`ping -c 1 ${host}`, (err, stdout) => {
++    child_process.execFile('ping', ['-c', '1', host], (err, stdout) => {
+         res.send(stdout);
+     });
+ });

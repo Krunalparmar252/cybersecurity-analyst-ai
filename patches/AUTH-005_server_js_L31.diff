@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -28,7 +28,7 @@
+     const user = { username: 'admin', passwordHash: 'plain_secret_password' };
+ 
+     // SEEDED BUG 3: Plaintext / Insecure Password Comparison (AUTH-005)
+-    if (password === user.passwordHash) {
++    if (bcrypt.compareSync(password, user.passwordHash)) {
+         // SEEDED BUG 4: MD5 / Weak Hash applied to password (AUTH-006)
+         const passwordMd5 = crypto.createHash('md5').update(password).digest('hex');
+ 

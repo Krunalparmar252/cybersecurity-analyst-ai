@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -3,7 +3,7 @@
+ import random
+ import secrets
+ import tarfile
+-import xml.etree.ElementTree as ET
++import defusedxml.ElementTree as ET
+ from flask import Flask, request, redirect, make_response
+ from flask_cors import CORS
+ import jwt

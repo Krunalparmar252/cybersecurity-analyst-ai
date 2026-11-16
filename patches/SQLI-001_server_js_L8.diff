@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -5,7 +5,7 @@
+ 
+ app.get('/user', (req, res) => {
+     const userId = req.query.id;
+-    db.query(`SELECT * FROM users WHERE id = '${userId}'`);
++    db.query('SELECT * FROM users WHERE id = ?', [userId]);
+ 
+     res.send(`<div>Hello <span>${req.query.name}</span></div>`);
+ });

@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -59,7 +59,7 @@
+ 
+ app.get('/tls_check', (req, res) => {
+   // 6. TLS-001 (Line 62)
+-  const agentOpts = { rejectUnauthorized: false };
++  const agentOpts = { rejectUnauthorized: true };
+   // SAFE: rejectUnauthorized: true
+   const safeOpts = { rejectUnauthorized: true };
+   res.json({ agentOpts, safeOpts });

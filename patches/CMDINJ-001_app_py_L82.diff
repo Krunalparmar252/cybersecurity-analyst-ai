@@ -1,0 +1,18 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import sqlite3
+ from flask import Flask, request
++import subprocess
+ 
+ app = Flask(__name__)
+ 
+@@ -79,7 +80,7 @@
+ def ping():
+     import os
+     host = request.args.get("host", "")
+-    os.system(f"ping -c 1 {host}")  # GT:CMDINJ-001
++    subprocess.run(["ping", "-c", "1", host], shell=False, check=True)  # GT:CMDINJ-001
+     return {"status": "sent"}
+ 
+ # SEEDED BUGS 10-14: more hardcoded secrets (values are public doc examples / random fakes)

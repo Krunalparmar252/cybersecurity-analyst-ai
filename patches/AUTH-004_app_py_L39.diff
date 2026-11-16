@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -36,7 +36,7 @@
+     if check_password_hash(stored_hash, password):
+         resp = make_response({"status": "authenticated"})
+         # SEEDED BUG 4: Insecure Session Cookie lacking HttpOnly & Secure flags (AUTH-004)
+-        resp.set_cookie("session", "user_session_token_xyz")
++        resp.set_cookie("session", "user_session_token_xyz", httponly=True, secure=True, samesite='Lax')
+         return resp
+     return {"status": "unauthorized"}, 401
+ 

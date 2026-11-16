@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -20,7 +20,7 @@
+ @app.route("/render")
+ def render_custom():
+     user_name = request.args.get("name", "Guest")
+-    return render_template_string(f"<h1>Hello, {user_name}!</h1>")
++    return render_template_string("<h1>Hello, {{ user_name }}!</h1>", user_name=user_name)
+ 
+ # SAFE: Parameterized template rendering (must NOT fire)
+ @app.route("/render_safe")

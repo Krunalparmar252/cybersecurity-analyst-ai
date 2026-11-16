@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -72,7 +72,7 @@
+     return hashlib.md5(password.encode()).hexdigest()  # GT:AUTH-002
+ 
+ # SEEDED BUG 8: Jinja2 autoescape disabled (XSS-003)
+-COMMENT_TEMPLATE = "<p>{{ comment|safe }}</p>"  # GT:XSS-003
++COMMENT_TEMPLATE = "<p>{{ comment }}</p>"  # GT:XSS-003
+ 
+ # SEEDED BUG 9: Command Injection (CMDINJ-001)
+ @app.route("/ping")

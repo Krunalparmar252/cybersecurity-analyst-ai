@@ -1,0 +1,11 @@
+--- a/service.ts
++++ b/service.ts
+@@ -3,7 +3,7 @@
+ const jwtSecretKey: string = "super_secret_jwt_key_987654";
+ 
+ export function fetchAccountDetails(client: Client, accountId: string): void {
+-    client.query(`SELECT * FROM accounts WHERE acc_id = '${accountId}'`);
++    client.query('SELECT * FROM accounts WHERE acc_id = $1', [accountId]);
+ }
+ 
+ // SEEDED BUG: Function constructor with request-derived body (DESER-002)

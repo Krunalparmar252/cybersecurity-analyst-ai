@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -81,7 +81,7 @@
+ def insecure_jwt():
+     token = request.args.get("token", "")
+     # 8. JWT-001 (Line 81)
+-    payload = jwt.decode(token, verify=False)
++    payload = jwt.decode(token, os.environ.get("JWT_SECRET_KEY", "secret"), algorithms=["HS256"])
+     # SAFE: verified with algorithm
+     safe_payload = jwt.decode(token, "secret_key", algorithms=["HS256"])
+     return "verified"

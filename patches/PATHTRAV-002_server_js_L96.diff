@@ -1,0 +1,15 @@
+--- a/server.js
++++ b/server.js
+@@ -93,7 +93,11 @@
+ // SEEDED BUG 7: Path Traversal via fs.readFile with untrusted path (PATHTRAV-002)
+ app.get('/api/read_file', (req, res) => {
+     const userFile = req.query.filename;
+-    fs.readFile(userFile, 'utf8', (err, data) => {
++    const _safeTarget = path.resolve(userFile);
++    if (!_safeTarget.startsWith(path.resolve('.'))) {
++        throw new Error('Access denied: path traversal attempt detected');
++    }
++    fs.readFile(_safeTarget, 'utf8', (err, data) => {
+         if (err) return res.status(404).send('Not found');
+         res.send(data);
+     });

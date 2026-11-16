@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -33,7 +33,7 @@
+         const passwordMd5 = crypto.createHash('md5').update(password).digest('hex');
+ 
+         // SEEDED BUG 5: Session cookie missing httpOnly & secure flags (AUTH-004)
+-        res.cookie('session', 'session_token_user_123');
++        res.cookie('session', 'session_token_user_123', { httpOnly: true, secure: true, sameSite: 'lax' });
+         return res.json({ status: 'authenticated', token: passwordMd5 });
+     }
+     return res.status(401).json({ error: 'unauthorized' });

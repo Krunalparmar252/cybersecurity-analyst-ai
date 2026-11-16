@@ -1,0 +1,18 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import sqlite3
+ from flask import Flask, request
++import bcrypt
+ 
+ app = Flask(__name__)
+ 
+@@ -69,7 +70,7 @@
+ # SEEDED BUG 7: weak password hash (AUTH-002)
+ def hash_password(password):
+     import hashlib
+-    return hashlib.md5(password.encode()).hexdigest()  # GT:AUTH-002
++    return bcrypt.hashpw(str(password).encode('utf-8'), bcrypt.gensalt()).decode('utf-8')  # GT:AUTH-002
+ 
+ # SEEDED BUG 8: Jinja2 autoescape disabled (XSS-003)
+ COMMENT_TEMPLATE = "<p>{{ comment|safe }}</p>"  # GT:XSS-003

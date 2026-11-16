@@ -1,0 +1,18 @@
+# Explicit list of detection rules that cannot be deterministically patched via source-level transforms.
+# Every rule listed here must have a clear architectural, operational, or safety reason.
+no_template_rules:
+  - rule_id: SECRET-008
+    class: Hardcoded Secrets
+    reason: >-
+      Repository-level hygiene finding (.env file committed and tracked in git).
+      Remediation requires git history purging (e.g., git rm --cached .env, git filter-repo)
+      and adding .env to .gitignore, which cannot be expressed as a single-file AST patch.
+  - rule_id: AUTH-003
+    class: Broken Authentication
+    reason: >-
+      Architectural finding (login/authentication route missing rate-limiting).
+      Remediation requires selecting, provisioning, and configuring external persistent storage
+      (such as Redis or Memcached), choosing a framework-specific rate-limiting middleware
+      (e.g., flask-limiter or express-rate-limit), and defining organizational threshold policies.
+      Synthesizing this automatically would risk service disruption or insecure state assumptions.
+

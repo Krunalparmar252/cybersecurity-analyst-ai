@@ -101,6 +101,8 @@ class PatchVerificationResult:
     remediation_advice: Optional[str] = None
     validation_messages: list = field(default_factory=list)  # correlation ids of A2A checks
     exploit_result: Optional[dict] = None
+    validation_record: Optional[dict] = None
+    safe_to_autoapply: bool = True
 
     def to_dict(self):
         d = self.finding.to_dict()  # scrubbed serialisation
@@ -115,6 +117,9 @@ class PatchVerificationResult:
             d["peer_validations"] = self.validation_messages
         if self.exploit_result:
             d["exploit_result"] = self.exploit_result
+        if self.validation_record:
+            d["validation_gate"] = self.validation_record
+        d["safe_to_autoapply"] = self.safe_to_autoapply
         return d
 
 
@@ -355,6 +360,16 @@ def verify_and_patch(
             confirmed = analyze_finding(
                 current_finding, source, client, breaker=breaker, on_fallback=on_fallback
             )
+            if not confirmed.patch_diff and confirmed.confirmed:
+                from analyst.patching.registry import get_registry
+
+                template_match = get_registry().find_applicable_template(current_finding, source)
+                if template_match is not None:
+                    _tmpl, patch_res = template_match
+                    setattr(current_finding, "patch_result", patch_res)
+                    confirmed.patch_diff = patch_res.patch_diff
+                    if patch_res.explanation:
+                        confirmed.explanation = patch_res.explanation
 
         if not confirmed.confirmed:
             return PatchVerificationResult(
@@ -392,16 +407,35 @@ def verify_and_patch(
                 apply_ok = False
                 apply_note = f"Patch failed to apply: {exc}"
 
+            from analyst.patching.validation import run_validation_gate
+
+            patch_res = getattr(current_finding, "patch_result", None) or getattr(confirmed, "patch_result", None)
+            helper_added = getattr(patch_res, "helper_added", False) if patch_res else False
+            safe_to_autoapply = getattr(patch_res, "safe_to_autoapply", True) if patch_res else True
+            if confirmed.analysis_tier in ("T0_LLM", "T1_RETRY", "T0", "T1"):
+                safe_to_autoapply = False
+
+            gate_record = run_validation_gate(
+                finding=finding,
+                original_source=original_text,
+                patched_source=patched_text if apply_ok else "",
+                diff_text=confirmed.patch_diff,
+                file_path=finding.file,
+                sandbox_root=sandbox_root,
+                helper_added=helper_added,
+            )
+
             # --- OBSERVE: ask the Detection agent, do not self-assess ---
-            if apply_ok:
+            if apply_ok and gate_record.patch_valid:
                 still_fires, evidence, corr = _request_peer_validation(
                     bus, sandbox_root, finding.file, finding.rule_id, attempt_num
                 )
                 if corr:
                     validation_ids.append(corr)
-                apply_note = f"{apply_note} {evidence}"
+                apply_note = f"{apply_note} {evidence}. {gate_record.summary}"
             else:
                 still_fires = True  # unverifiable patch is treated as unresolved
+                apply_note = f"{apply_note} {gate_record.summary}"
 
             attempt_log.append(
                 {
@@ -424,7 +458,7 @@ def verify_and_patch(
                 file_path=finding.file,
             )
 
-            if apply_ok and not still_fires and conf.tier != "unverified":
+            if apply_ok and not still_fires and gate_record.patch_valid and conf.tier != "unverified":
                 return PatchVerificationResult(
                     finding=confirmed,
                     loop_status=STATUS_ACCEPTED,
@@ -432,6 +466,8 @@ def verify_and_patch(
                     attempt_log=attempt_log,
                     confidence=conf,
                     validation_messages=validation_ids,
+                    validation_record=gate_record.to_dict(),
+                    safe_to_autoapply=safe_to_autoapply,
                 )
 
             if attempt_num < MAX_ATTEMPTS:
@@ -460,6 +496,8 @@ def verify_and_patch(
                 confidence=conf,
                 remediation_advice=manual_review_advice(confirmed.vuln_class),
                 validation_messages=validation_ids,
+                validation_record=gate_record.to_dict() if "gate_record" in locals() else None,
+                safe_to_autoapply=False,
             )
         finally:
             shutil.rmtree(sandbox_root, ignore_errors=True)

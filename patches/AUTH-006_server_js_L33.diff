@@ -1,0 +1,11 @@
+--- a/server.js
++++ b/server.js
+@@ -30,7 +30,7 @@
+     // SEEDED BUG 3: Plaintext / Insecure Password Comparison (AUTH-005)
+     if (password === user.passwordHash) {
+         // SEEDED BUG 4: MD5 / Weak Hash applied to password (AUTH-006)
+-        const passwordMd5 = crypto.createHash('md5').update(password).digest('hex');
++        const passwordMd5 = bcrypt.hashSync(password, 10);
+ 
+         // SEEDED BUG 5: Session cookie missing httpOnly & secure flags (AUTH-004)
+         res.cookie('session', 'session_token_user_123');
