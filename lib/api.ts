@@ -49,8 +49,21 @@ class SecurityApiClient {
       }
       const savedFindings = localStorage.getItem('CYBER_ANALYST_FINDINGS');
       if (savedFindings) {
-        this.findings = JSON.parse(savedFindings);
+        const parsed = JSON.parse(savedFindings);
+        if (Array.isArray(parsed) && parsed.length >= this.findings.length) {
+          this.findings = parsed;
+        }
       }
+      this.findings = this.findings.map((f) => {
+        if (!f.targetRepo) {
+          const matchedScan = this.scans.find((s) => s.id === f.scanId);
+          return {
+            ...f,
+            targetRepo: matchedScan ? matchedScan.targetRepo : (f.file.includes('flask') ? 'guilatrova/flask-sqlinjection-vulnerable' : 'https://github.com/Krunalparmar252/seeded-vuln-repo'),
+          };
+        }
+        return f;
+      });
       const savedReports = localStorage.getItem('CYBER_ANALYST_REPORTS');
       if (savedReports) {
         this.reports = JSON.parse(savedReports);
@@ -482,6 +495,7 @@ class SecurityApiClient {
       const matchingScanIds = this.scans.filter((s) => s.targetRepo === filter.repo).map((s) => s.id);
       result = result.filter(
         (f) =>
+          (f.targetRepo && f.targetRepo === filter.repo) ||
           (f.scanId && matchingScanIds.includes(f.scanId)) ||
           f.file.toLowerCase().includes(filter.repo!.toLowerCase()) ||
           filter.repo!.toLowerCase().includes('seeded-vuln-repo') && !f.scanId

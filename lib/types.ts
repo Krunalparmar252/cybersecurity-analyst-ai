@@ -30,6 +30,7 @@ export interface Finding {
   exploitStatus?: 'VERIFIED_EXPLOITABLE' | 'PATCH_CONFIRMED_IMMUNE' | 'STATIC_ONLY';
   discoveredAt: string;
   scanId?: string;
+  targetRepo?: string;
 }
 
 export interface Patch {

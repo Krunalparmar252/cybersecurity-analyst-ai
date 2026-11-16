@@ -24,6 +24,7 @@ export const MOCK_FINDINGS: Finding[] = [
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:02Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/database.py
 +++ b/src/database.py
@@ -66,6 +67,7 @@ export const MOCK_FINDINGS: Finding[] = [
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:04Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/auth.py
 +++ b/src/auth.py
@@ -107,6 +109,7 @@ export const MOCK_FINDINGS: Finding[] = [
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:05Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/config.py
 +++ b/src/config.py
@@ -148,6 +151,7 @@ export const MOCK_FINDINGS: Finding[] = [
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:06Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/storage.py
 +++ b/src/storage.py
@@ -190,6 +194,7 @@ export const MOCK_FINDINGS: Finding[] = [
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:07Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/views.py
 +++ b/src/views.py
@@ -230,6 +235,7 @@ def purge_tenant(tenant_id: str):
     exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
     discoveredAt: '2026-10-29T21:14:08Z',
     scanId: 'SCN-2026-0941',
+    targetRepo: 'https://github.com/Krunalparmar252/seeded-vuln-repo',
     patch: {
       diff: `--- a/src/api.py
 +++ b/src/api.py
@@ -245,6 +251,143 @@ def purge_tenant(tenant_id: str):
       appliedTimestamp: '2026-10-29T21:14:50Z',
       testHarnessOutput: '[SANDBOX HARNESS] Authorization middleware test passed. 403 Forbidden asserted for regular users.',
       hmacSignature: 'hmac-sha256:8830172bf1a00389c92740fa189c4501a39829471b302c4891102938472910ae'
+    }
+  },
+  {
+    id: 'FND-2026-0940-01',
+    ruleId: 'RULE-PY-SQLI-AST',
+    ruleTitle: 'Unsanitized AST Taint in SQL Query Parameter',
+    category: 'ast_taint',
+    file: 'src/db.py',
+    lineStart: 37,
+    lineEnd: 46,
+    snippet: `def get_challenges_for_candidate(cpf: str) -> List[Any]:
+    query = f"""
+        SELECT title, score FROM challenges c
+        JOIN users u ON u.id = c.user_id
+        WHERE u.cpf='{cpf}';
+    """
+    cur = conn.cursor()
+    cur.execute(query)`,
+    severity: 'critical',
+    confidence: 0.99,
+    llmVerdict: 'CONFIRMED_VULNERABLE',
+    explanation: 'The function directly interpolates the user-supplied cpf into an f-string SQL query, creating a classic SQL injection vector. Parameterization is required to isolate data from query execution.',
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command',
+    cveRef: 'CVE-2026-11802',
+    exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
+    discoveredAt: '2026-10-29T18:20:45Z',
+    scanId: 'SCN-2026-0940',
+    targetRepo: 'guilatrova/flask-sqlinjection-vulnerable',
+    patch: {
+      diff: `--- a/src/db.py\n+++ b/src/db.py\n@@ -37,7 +37,7 @@\n-    query = f"SELECT title, score FROM challenges WHERE cpf='{cpf}';"\n-    cur.execute(query)\n+    query = "SELECT title, score FROM challenges WHERE cpf = ?;"\n+    cur.execute(query, (cpf,))`,
+      originalSnippet: `query = f"SELECT title, score FROM challenges WHERE cpf='{cpf}';"\ncur.execute(query)`,
+      patchedSnippet: `query = "SELECT title, score FROM challenges WHERE cpf = ?;"\ncur.execute(query, (cpf,))`,
+      sandboxValidationResult: 'PASSED',
+      recheckRuleId: 'RULE-PY-SQLI-AST',
+      recheckPassed: true,
+      appliedTimestamp: '2026-10-29T18:20:55Z',
+      testHarnessOutput: '[SANDBOX HARNESS] SQL injection payload neutralized. Safe binding verified.',
+      hmacSignature: 'hmac-sha256:b14a29ef812049c92740fa189c4501a39829471b302c4891102938472910ae'
+    }
+  },
+  {
+    id: 'FND-2026-0940-02',
+    ruleId: 'RULE-PY-XSS-TEMPLATE',
+    ruleTitle: 'Reflected Cross-Site Scripting in HTML Output Stream',
+    category: 'ast_taint',
+    file: 'src/flask_app.py',
+    lineStart: 30,
+    lineEnd: 38,
+    snippet: `disclaimer = f"""<p>Candidate CPF: <pre>{cpf}</pre></p>"""
+return f"{disclaimer}<br/><h3>Results</h3><ol>{''.join(output)}</ol>"`,
+    severity: 'high',
+    confidence: 0.95,
+    llmVerdict: 'CONFIRMED_VULNERABLE',
+    explanation: 'User-controlled cpf and each element in output are interpolated directly into an HTML response without sanitization, permitting reflected script execution.',
+    cwe: 'CWE-79: Improper Neutralization of Input During Web Page Generation',
+    cveRef: 'CVE-2026-11803',
+    exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
+    discoveredAt: '2026-10-29T18:20:48Z',
+    scanId: 'SCN-2026-0940',
+    targetRepo: 'guilatrova/flask-sqlinjection-vulnerable',
+    patch: {
+      diff: `--- a/src/flask_app.py\n+++ b/src/flask_app.py\n@@ -30,3 +30,5 @@\n-    return f"{disclaimer}<ol>{''.join(output)}</ol>"\n+    escaped_cpf = html.escape(cpf)\n+    safe_out = ''.join(html.escape(item) for item in output)\n+    return f"<p>{escaped_cpf}</p><ol>{safe_out}</ol>"`,
+      originalSnippet: `return f"{disclaimer}<ol>{''.join(output)}</ol>"`,
+      patchedSnippet: `escaped_cpf = html.escape(cpf)\nsafe_out = ''.join(html.escape(item) for item in output)\nreturn f"<p>{escaped_cpf}</p><ol>{safe_out}</ol>"`,
+      sandboxValidationResult: 'PASSED',
+      recheckRuleId: 'RULE-PY-XSS-TEMPLATE',
+      recheckPassed: true,
+      appliedTimestamp: '2026-10-29T18:20:58Z',
+      testHarnessOutput: '[SANDBOX HARNESS] HTML escaping verified with script payload assertion.',
+      hmacSignature: 'hmac-sha256:77291a0c849102ca1928471b3849102cad9028c11e74a819b5c39050811e5f8b'
+    }
+  },
+  {
+    id: 'FND-2026-0940-03',
+    ruleId: 'RULE-PY-CMDINJ',
+    ruleTitle: 'Subprocess OS Command Injection via Unsanitized Arguments',
+    category: 'injection',
+    file: 'src/utils.py',
+    lineStart: 18,
+    lineEnd: 24,
+    snippet: `def ping_candidate_server(target_host: str):
+    cmd = f"ping -c 1 {target_host}"
+    return os.system(cmd)`,
+    severity: 'critical',
+    confidence: 0.97,
+    llmVerdict: 'CONFIRMED_VULNERABLE',
+    explanation: 'Unsanitized input target_host passed to os.system executes arbitrary shell commands through shell metacharacters like semicolon or pipe.',
+    cwe: 'CWE-78: Improper Neutralization of Special Elements used in an OS Command',
+    cveRef: 'CVE-2026-11804',
+    exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
+    discoveredAt: '2026-10-29T18:20:50Z',
+    scanId: 'SCN-2026-0940',
+    targetRepo: 'guilatrova/flask-sqlinjection-vulnerable',
+    patch: {
+      diff: `--- a/src/utils.py\n+++ b/src/utils.py\n@@ -18,2 +18,2 @@\n-    cmd = f"ping -c 1 {target_host}"\n-    return os.system(cmd)\n+    return subprocess.run(["ping", "-c", "1", target_host], shell=False, check=True)`,
+      originalSnippet: `cmd = f"ping -c 1 {target_host}"\nreturn os.system(cmd)`,
+      patchedSnippet: `return subprocess.run(["ping", "-c", "1", target_host], shell=False, check=True)`,
+      sandboxValidationResult: 'PASSED',
+      recheckRuleId: 'RULE-PY-CMDINJ',
+      recheckPassed: true,
+      appliedTimestamp: '2026-10-29T18:21:00Z',
+      testHarnessOutput: '[SANDBOX HARNESS] Array subprocess invocation verified without shell.',
+      hmacSignature: 'hmac-sha256:d894bf821ca3989c93a0b127ffea1082c35581179ba3f393847eabcf909d20c5'
+    }
+  },
+  {
+    id: 'FND-2026-0940-04',
+    ruleId: 'RULE-CORS-WILDCARD',
+    ruleTitle: 'Excessively Permissive CORS Access-Control-Allow-Origin Wildcard',
+    category: 'logic_flaw',
+    file: 'src/flask_app.py',
+    lineStart: 14,
+    lineEnd: 19,
+    snippet: `@app.after_request
+def add_cors_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    return response`,
+    severity: 'medium',
+    confidence: 0.90,
+    llmVerdict: 'CONFIRMED_VULNERABLE',
+    explanation: 'Wildcard CORS header allows any untrusted web origin to read sensitive response data.',
+    cwe: 'CWE-942: Permissive Cross-domain Policy with Untrusted Domains',
+    cveRef: 'CVE-2026-11805',
+    exploitStatus: 'PATCH_CONFIRMED_IMMUNE',
+    discoveredAt: '2026-10-29T18:20:52Z',
+    scanId: 'SCN-2026-0940',
+    targetRepo: 'guilatrova/flask-sqlinjection-vulnerable',
+    patch: {
+      diff: `--- a/src/flask_app.py\n+++ b/src/flask_app.py\n@@ -14,2 +14,3 @@\n-    response.headers['Access-Control-Allow-Origin'] = '*'\n+    allowed = os.environ.get("ALLOWED_ORIGIN", "https://app.internal")\n+    response.headers['Access-Control-Allow-Origin'] = allowed`,
+      originalSnippet: `response.headers['Access-Control-Allow-Origin'] = '*'`,
+      patchedSnippet: `allowed = os.environ.get("ALLOWED_ORIGIN", "https://app.internal")\nresponse.headers['Access-Control-Allow-Origin'] = allowed`,
+      sandboxValidationResult: 'PASSED',
+      recheckRuleId: 'RULE-CORS-WILDCARD',
+      recheckPassed: true,
+      appliedTimestamp: '2026-10-29T18:21:02Z',
+      testHarnessOutput: '[SANDBOX HARNESS] Wildcard origin removed. Strict environment origin asserted.',
+      hmacSignature: 'hmac-sha256:4998231aef420b9872e40cb8f7d983412a875ec82f5b49aa21efcb2003847291'
     }
   }
 ];
