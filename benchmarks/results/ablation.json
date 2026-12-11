@@ -12,7 +12,7 @@
     "decoys_rejected": 0,
     "decoy_rejection_rate": 0.0,
     "total_findings_confirmed": 72,
-    "duration_seconds": 0.246
+    "duration_seconds": 0.396
   },
   {
     "config_name": "Config B (Rules + LLM Snippet Only)",
@@ -27,7 +27,7 @@
     "decoys_rejected": 0,
     "decoy_rejection_rate": 0.0,
     "total_findings_confirmed": 72,
-    "duration_seconds": 0.159
+    "duration_seconds": 0.152
   },
   {
     "config_name": "Config C (Rules + Grounded Context)",
@@ -42,7 +42,7 @@
     "decoys_rejected": 5,
     "decoy_rejection_rate": 1.0,
     "total_findings_confirmed": 67,
-    "duration_seconds": 0.352
+    "duration_seconds": 0.373
   },
   {
     "config_name": "Config D (Config C + Corroboration)",
@@ -57,6 +57,6 @@
     "decoys_rejected": 5,
     "decoy_rejection_rate": 1.0,
     "total_findings_confirmed": 67,
-    "duration_seconds": 0.331
+    "duration_seconds": 0.313
   }
 ]

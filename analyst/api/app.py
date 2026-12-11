@@ -11,10 +11,13 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import Optional
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
+from analyst.api.locks import get_repo_lock_info
 from analyst.api.manager import GLOBAL_JOB_MANAGER, JobManager
 
 
@@ -51,12 +54,14 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 
 class JobSubmitRequest(BaseModel):
     target_repo: str
     engine: str = "graph"  # "graph" or "linear"
+    owner: str = "local"
 
 
 @app.get("/api/health")
@@ -66,6 +71,12 @@ def health():
         "status": "operational",
         "docs_url": "/docs",
     }
+
+
+@app.get("/api/repos/lock")
+def repo_lock_status(target_repo: str):
+    info = get_repo_lock_info(target_repo)
+    return {"locked": info is not None, "lock": info}
 
 
 @app.post("/api/jobs")
@@ -82,8 +93,21 @@ async def submit_job(req: JobSubmitRequest):
             status_code=400, detail="engine must be either 'graph' or 'linear'."
         )
 
+    lock_info = get_repo_lock_info(req.target_repo)
+    if lock_info:
+        owner = lock_info.get("owner", "another user")
+        action = lock_info.get("action", "operation")
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": f"Repo busy: '{action}' started by {owner}",
+                "error": f"Repo busy: '{action}' started by {owner}",
+                "lock": lock_info,
+            },
+        )
+
     job = GLOBAL_JOB_MANAGER.create_job(
-        target_repo=req.target_repo, engine=req.engine
+        target_repo=req.target_repo, engine=req.engine, owner=req.owner
     )
     return job.to_dict()
 
@@ -110,12 +134,73 @@ def get_job_findings(job_id: str):
 
 
 
+class ApplyFixRequest(BaseModel):
+    target_dir: Optional[str] = None
+    owner: str = "local"
+
+
 @app.post("/api/jobs/{job_id}/apply")
-def apply_job_fixes(job_id: str, target_dir: Optional[str] = None):
+def apply_job_fixes(
+    job_id: str,
+    req: Optional[ApplyFixRequest] = None,
+    target_dir: Optional[str] = None,
+):
     job = GLOBAL_JOB_MANAGER.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found.")
-    result = GLOBAL_JOB_MANAGER.apply_fixes(job_id, target_dir=target_dir)
+    effective_target = (req.target_dir if req and req.target_dir else None) or target_dir
+    owner = req.owner if req else "local"
+    result = GLOBAL_JOB_MANAGER.apply_fixes(job_id, target_dir=effective_target, owner=owner)
+    if result.get("status_code") == 409:
+        return JSONResponse(status_code=409, content=result)
+    return result
+
+
+@app.post("/api/jobs/{job_id}/findings/{finding_id}/apply")
+def apply_single_fix(
+    job_id: str,
+    finding_id: str,
+    req: Optional[ApplyFixRequest] = None,
+    target_dir: Optional[str] = None,
+):
+    job = GLOBAL_JOB_MANAGER.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    effective_target = (req.target_dir if req and req.target_dir else None) or target_dir
+    owner = req.owner if req else "local"
+    result = GLOBAL_JOB_MANAGER.apply_fix(job_id, finding_id, target_dir=effective_target, owner=owner)
+    if result.get("status_code") == 409:
+        return JSONResponse(status_code=409, content=result)
+    return result
+
+
+@app.get("/api/jobs/{job_id}/findings/{finding_id}/diff-preview")
+def get_finding_diff_preview(
+    job_id: str,
+    finding_id: str,
+    target_dir: Optional[str] = None,
+):
+    job = GLOBAL_JOB_MANAGER.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    result = GLOBAL_JOB_MANAGER.get_diff_preview(job_id, finding_id, target_dir=target_dir)
+    return result
+
+
+@app.post("/api/jobs/{job_id}/revert")
+def revert_job_fixes(
+    job_id: str,
+    req: Optional[ApplyFixRequest] = None,
+    target_dir: Optional[str] = None,
+):
+    job = GLOBAL_JOB_MANAGER.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    effective_target = (req.target_dir if req and req.target_dir else None) or target_dir
+    owner = req.owner if req else "local"
+    result = GLOBAL_JOB_MANAGER.revert_fixes(job_id, target_dir=effective_target, owner=owner)
+    if result.get("status_code") == 409:
+        return JSONResponse(status_code=409, content=result)
     return result
 
 @app.get("/api/jobs/{job_id}/fixes")

@@ -56,13 +56,21 @@ def _mock_run(diff_stdout: str = "", status_stdout: str = ""):
 
 def _patch_run(diff_stdout: str = "", status_stdout: str = ""):
     """Context-manager-compatible patcher for subprocess.run."""
-    responses = [
-        MagicMock(stdout=diff_stdout, stderr="", returncode=0),
-        MagicMock(stdout=status_stdout, stderr="", returncode=0),
-    ]
+    diff_resp = MagicMock(stdout=diff_stdout, stderr="", returncode=0)
+    status_resp = MagicMock(stdout=status_stdout, stderr="", returncode=0)
+    real_run = subprocess.run
+
+    def _dispatch(cmd, *args, **kwargs):
+        if isinstance(cmd, (list, tuple)) and len(cmd) >= 2 and cmd[0] == "git":
+            if cmd[1] == "diff":
+                return diff_resp
+            if cmd[1] == "status":
+                return status_resp
+        return real_run(cmd, *args, **kwargs)
+
     return patch(
         "analyst.ingestion.scan_cache.subprocess.run",
-        side_effect=responses,
+        side_effect=_dispatch,
     )
 
 

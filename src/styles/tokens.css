@@ -1,0 +1,45 @@
+:root {
+  /* Deep-Black Emerald Gradient Canvas & Surfaces */
+  --bg-canvas: #0A0E0F;
+  --bg-surface: #0F1517;
+  --bg-surface-subtle: #131C1E;
+  --bg-surface-elevated: #1A2628;
+
+  /* Aurora Stops */
+  --aurora-1: #1B9C7E;
+  --aurora-2: #146B5C;
+  --aurora-3: #0C3A3A;
+  --aurora-4: #0A2326;
+
+  /* Signal / Brand Accent */
+  --signal: #2FD4A4;
+  --signal-hover: #5BE3BC;
+  --signal-dim: rgba(47, 212, 164, 0.14);
+  --signal-dark: #07261E;
+
+  /* Borders & Hairlines */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(47, 212, 164, 0.28);
+
+  /* Typography */
+  --text-primary: #ECF5F2;
+  --text-secondary: #9FB5B0;
+  --text-muted: #6B817C;
+
+  /* Translucent Card Surface */
+  --card-surface: rgba(15, 21, 23, 0.6);
+
+  /* Distinct Severity Colors */
+  --severity-critical: #FF4D4D;
+  --severity-high: #FF9F43;
+  --severity-medium: #F5D547;
+  --severity-low: #5BC0FF;
+
+  /* Explicit Z-Index Tiers */
+  --z-aurora: 0;
+  --z-section: 10;
+  --z-pinned: 20;
+  --z-header: 40;
+  --z-dock: 50;
+  --z-modal: 60;
+}

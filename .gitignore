@@ -59,6 +59,7 @@ benchmarks/repos/
 *.integrity.json
 tmp_r.md
 .analyst_cache/
+*.orig
 analyst/reasoning/cache/*.json
 !analyst/reasoning/cache/.gitkeep
 .taste-skill/

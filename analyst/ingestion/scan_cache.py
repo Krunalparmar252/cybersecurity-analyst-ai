@@ -44,6 +44,7 @@ FAIL-SAFE RULES (must never be weakened):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import subprocess
@@ -52,16 +53,46 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, FrozenSet, Optional
 
+from analyst.ingestion.manifest import IGNORED_DIR_NAMES, IGNORED_EXTENSIONS
+
 log = logging.getLogger(__name__)
 
-# The only schema version this module understands.  If the file contains
-# a different integer, load_cache() treats it as incompatible and returns
-# None so the caller falls back to a full scan.
-CACHE_SCHEMA_VERSION: int = 1
+# Current cache schema version. Version 2 adds per-file sha256 hashes.
+# Version 1 remains readable by load_cache() and is treated as a full scan
+# by _apply_incremental_filter().
+CACHE_SCHEMA_VERSION: int = 2
+SUPPORTED_SCHEMA_VERSIONS: FrozenSet[int] = frozenset({1, 2})
 
 # Relative to the scanned repo root.
 CACHE_DIR_NAME = ".analyst_cache"
 CACHE_FILE_NAME = "last_scan.json"
+
+
+def sha256_file(path: Path) -> Optional[str]:
+    """Return hex SHA-256 of *path*, or None if it cannot be read."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def compute_repo_file_hashes(repo_root: str | Path) -> dict[str, str]:
+    """Compute relative-path -> sha256 map for all ingestable files in *repo_root*."""
+    root = Path(repo_root).resolve()
+    hashes: dict[str, str] = {}
+    if not root.exists() or not root.is_dir():
+        return hashes
+    for fp in sorted(root.rglob("*")):
+        if not fp.is_file():
+            continue
+        if any(part in IGNORED_DIR_NAMES for part in fp.parts):
+            continue
+        if fp.suffix.lower() in IGNORED_EXTENSIONS:
+            continue
+        digest = sha256_file(fp)
+        if digest is not None:
+            hashes[fp.relative_to(root).as_posix()] = digest
+    return hashes
 
 
 def _cache_path(repo_root: str | Path) -> Path:
@@ -111,11 +142,11 @@ def load_cache(repo_root: str | Path) -> Optional[dict]:
         return None
 
     version = data.get("schema_version")
-    if version != CACHE_SCHEMA_VERSION:
+    if isinstance(version, bool) or not isinstance(version, int) or version not in SUPPORTED_SCHEMA_VERSIONS:
         log.warning(
             "Scan cache schema_version mismatch at %s "
-            "(got %r, expected %d) — falling back to full scan.",
-            path, version, CACHE_SCHEMA_VERSION,
+            "(got %r, expected one of %s) — falling back to full scan.",
+            path, version, sorted(SUPPORTED_SCHEMA_VERSIONS),
         )
         return None
 
@@ -127,6 +158,7 @@ def save_cache(
     repo_root: str | Path,
     last_commit: Optional[str],
     findings_by_file: dict[str, list[Any]],
+    file_hashes: Optional[dict[str, str]] = None,
 ) -> Path:
     """Write (or overwrite) the scan cache for *repo_root*.
 
@@ -176,20 +208,65 @@ def save_cache(
                 out.append(item)  # let json.dumps raise if not serialisable
         return out
 
+    computed_hashes = file_hashes if file_hashes is not None else compute_repo_file_hashes(root)
+
     payload: dict = {
         "schema_version": CACHE_SCHEMA_VERSION,
         "repo_path": str(root),
         "last_commit": last_commit,
         "scanned_at": datetime.now(tz=timezone.utc).isoformat(),
+        "file_hashes": computed_hashes,
         "findings_by_file": {
             rel_path: _normalise(findings)
             for rel_path, findings in findings_by_file.items()
         },
     }
 
-    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    from analyst.api.locks import atomic_write_text
+    atomic_write_text(path, json.dumps(payload, indent=2))
     log.debug("Saved scan cache to %s (commit=%s).", path, last_commit)
     return path
+
+
+def invalidate_files(
+    repo_root: str | Path,
+    rel_paths: list[str] | set[str] | tuple[str, ...],
+) -> bool:
+    """Invalidate cached entries for *rel_paths* after an in-place patch apply.
+
+    Deletes each patched file from ``findings_by_file`` (and ``file_hashes``)
+    and resets ``last_commit`` to ``None`` so the next incremental scan treats
+    the patched files as changed and never carries forward stale findings.
+    Returns True if a cache file existed and was updated, False otherwise.
+    """
+    cache = load_cache(repo_root)
+    if cache is None:
+        return False
+
+    findings_by_file = cache.get("findings_by_file")
+    if not isinstance(findings_by_file, dict):
+        findings_by_file = {}
+        cache["findings_by_file"] = findings_by_file
+
+    file_hashes = cache.get("file_hashes")
+    if isinstance(file_hashes, dict):
+        for p in rel_paths:
+            norm = p.replace("\\", "/").lstrip("./")
+            findings_by_file.pop(norm, None)
+            findings_by_file.pop(p, None)
+            file_hashes.pop(norm, None)
+            file_hashes.pop(p, None)
+    else:
+        for p in rel_paths:
+            norm = p.replace("\\", "/").lstrip("./")
+            findings_by_file.pop(norm, None)
+            findings_by_file.pop(p, None)
+
+    cache["last_commit"] = None
+    from analyst.api.locks import atomic_write_text
+    atomic_write_text(_cache_path(repo_root), json.dumps(cache, indent=2))
+    log.debug("Invalidated %d file(s) in scan cache for %s.", len(rel_paths), repo_root)
+    return True
 
 # ---------------------------------------------------------------------------
 # C-2 — Changed-file detection via git
@@ -267,9 +344,28 @@ def get_head_commit(repo_root: str | Path) -> Optional[str]:
         return None
 
 
+def _changed_files_from_hashes(
+    repo_root: str | Path,
+    cached_hashes: dict[str, str],
+) -> ChangedFileSet:
+    """Fallback change detection using per-file SHA-256 content hashes."""
+    current_hashes = compute_repo_file_hashes(repo_root)
+    cached_keys = set(cached_hashes.keys())
+    current_keys = set(current_hashes.keys())
+
+    added = frozenset(current_keys - cached_keys)
+    deleted = frozenset(cached_keys - current_keys)
+    modified = frozenset(
+        p for p in (current_keys & cached_keys)
+        if current_hashes[p] != cached_hashes[p]
+    )
+    return ChangedFileSet(added=added, modified=modified, deleted=deleted)
+
+
 def get_changed_files(
     repo_root: str | Path,
     last_commit: Optional[str],
+    file_hashes: Optional[dict[str, str]] = None,
 ) -> Optional[ChangedFileSet]:
     """Compute which files changed between ``last_commit`` and the current
     working tree.
@@ -299,6 +395,11 @@ def get_changed_files(
         scan."
     """
     if last_commit is None:
+        if file_hashes is not None:
+            log.debug(
+                "get_changed_files: last_commit is None — falling back to content hashes."
+            )
+            return _changed_files_from_hashes(repo_root, file_hashes)
         log.debug(
             "get_changed_files: last_commit is None — returning FULL_SCAN sentinel."
         )
@@ -411,11 +512,17 @@ def get_changed_files(
         )
 
     except FileNotFoundError:
+        if file_hashes is not None:
+            log.info("get_changed_files: 'git' not found — falling back to content hashes.")
+            return _changed_files_from_hashes(repo_root, file_hashes)
         log.warning(
             "get_changed_files: 'git' not found on PATH — returning FULL_SCAN sentinel."
         )
         return FULL_SCAN
     except subprocess.CalledProcessError as exc:
+        if file_hashes is not None:
+            log.info("get_changed_files: git failed (%s) — falling back to content hashes.", exc.returncode)
+            return _changed_files_from_hashes(repo_root, file_hashes)
         log.warning(
             "get_changed_files: git command failed (exit %d: %s) — "
             "returning FULL_SCAN sentinel.",
@@ -423,6 +530,9 @@ def get_changed_files(
         )
         return FULL_SCAN
     except OSError as exc:
+        if file_hashes is not None:
+            log.info("get_changed_files: OS error running git (%s) — falling back to content hashes.", exc)
+            return _changed_files_from_hashes(repo_root, file_hashes)
         log.warning(
             "get_changed_files: OS error running git (%s) — returning FULL_SCAN sentinel.",
             exc,

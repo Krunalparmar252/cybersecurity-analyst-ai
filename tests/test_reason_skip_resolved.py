@@ -66,7 +66,7 @@ def test_incremental_filter_sets_already_resolved_for_accepted(tmp_path):
     CandidateFinding must have already_resolved=True and cached_patch_diff set."""
     dummy_diff = "--- a/app.py\n+++ b/app.py\n@@ -10 +10 @@\n- bad\n+ good"
     cache = {
-        "schema_version": 1,
+        "schema_version": 2,
         "repo_path": str(tmp_path),
         "last_commit": "abc1234",
         "scanned_at": "2026-01-01T00:00:00+00:00",
@@ -106,7 +106,7 @@ def test_incremental_filter_sets_already_resolved_false_for_unresolved(tmp_path)
     """When a cached finding was NOT ACCEPTED (e.g. MANUAL_REVIEW_REQUIRED),
     reconstructed CandidateFinding must have already_resolved=False."""
     cache = {
-        "schema_version": 1,
+        "schema_version": 2,
         "repo_path": str(tmp_path),
         "last_commit": "abc1234",
         "scanned_at": "2026-01-01T00:00:00+00:00",
@@ -321,7 +321,7 @@ def test_dynamic_exploit_skipped_for_already_resolved(tmp_path):
         patch("analyst.orchestrator.pipeline.run_detection_agent") as mock_det,
     ):
         mock_cache.return_value = {
-            "schema_version": 1,
+            "schema_version": 2,
             "repo_path": str(dummy_repo),
             "last_commit": "abc",
             "scanned_at": "2026-01-01T00:00:00+00:00",

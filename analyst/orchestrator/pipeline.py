@@ -63,6 +63,7 @@ from analyst.ingestion.scan_cache import (
     FULL_SCAN,
     get_changed_files,
     load_cache,
+    sha256_file,
 )
 from analyst.protocol import (
     CAP_PATCH_REASONING,
@@ -222,8 +223,21 @@ def _apply_incremental_filter(
             )
             return candidates, None
 
+        if cache.get("schema_version", 1) < 2:
+            _log.info(
+                "Incremental mode: legacy v%s cache for %s — treating as full scan.",
+                cache.get("schema_version"),
+                repo_path,
+            )
+            return candidates, None
+
         last_commit = cache.get("last_commit")
-        changed = get_changed_files(repo_path, last_commit)
+        cached_hashes = cache.get("file_hashes")
+        changed = get_changed_files(
+            repo_path,
+            last_commit,
+            file_hashes=cached_hashes if isinstance(cached_hashes, dict) else None,
+        )
         if changed is FULL_SCAN:
             _log.info(
                 "Incremental mode: could not determine changed files (commit=%s) — "
@@ -233,12 +247,26 @@ def _apply_incremental_filter(
             return candidates, None
 
         # Files to re-scan = added + modified.  Deleted files' findings are dropped.
-        changed_paths = changed.changed          # frozenset: added | modified
-        deleted_paths = changed.deleted          # frozenset
+        changed_paths = set(changed.changed)     # added | modified
+        deleted_paths = set(changed.deleted)
 
         # Build the carried-forward pool from the cache.
         # Key: relative file path -> list of raw finding dicts from the previous run.
         cached_findings_by_file: dict = cache.get("findings_by_file", {})
+
+        # Never carry forward a cached finding for a file whose current content
+        # hash differs from the hash stored at scan time.
+        if isinstance(cached_hashes, dict):
+            root_path = Path(repo_path).resolve()
+            for rel_path in list(cached_findings_by_file.keys()):
+                if rel_path in cached_hashes:
+                    disk_file = root_path / rel_path
+                    if not disk_file.exists():
+                        deleted_paths.add(rel_path)
+                    else:
+                        current_hash = sha256_file(disk_file)
+                        if current_hash != cached_hashes[rel_path]:
+                            changed_paths.add(rel_path)
 
         # Reconstruct CandidateFinding objects from cached dicts, tagged as carried forward.
         carried: list[CandidateFinding] = []

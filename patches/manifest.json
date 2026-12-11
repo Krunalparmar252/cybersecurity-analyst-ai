@@ -1,24 +1,24 @@
 {
-  "total_patches": 10,
-  "validated_patches": 10,
-  "safe_to_autoapply": 9,
+  "total_patches": 4,
+  "validated_patches": 4,
+  "safe_to_autoapply": 4,
   "patches": [
     {
-      "rule_id": "TLS-001",
-      "file": "server.js",
-      "line": 62,
-      "diff_file": "TLS-001_server_js_L62.diff",
+      "rule_id": "XSS-003",
+      "file": "app.py",
+      "line": 75,
+      "diff_file": "XSS-003_app_py_L75.diff",
       "patch_valid": true,
       "safe_to_autoapply": true,
-      "explanation": "Re-enabled strict TLS certificate verification (rejectUnauthorized: true). (Deterministic analysis only.)",
+      "explanation": "Removed Jinja2 |safe filter to enforce automatic HTML entity escaping. (Deterministic analysis only.)",
       "validation_gate": {
         "gate_1_parses": {
           "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+          "detail": "File parsed and compiled cleanly with Python AST and py_compile."
         },
         "gate_2_finding_cleared": {
           "status": "passed",
-          "detail": "Finding TLS-001 cleared; no new security findings introduced."
+          "detail": "Finding XSS-003 cleared; no new security findings introduced."
         },
         "gate_3_minimal_diff": {
           "status": "passed",
@@ -37,25 +37,25 @@
       }
     },
     {
-      "rule_id": "CORS-001",
-      "file": "server.js",
-      "line": 13,
-      "diff_file": "CORS-001_server_js_L13.diff",
+      "rule_id": "SQLI-001",
+      "file": "app.py",
+      "line": 15,
+      "diff_file": "SQLI-001_app_py_L15.diff",
       "patch_valid": true,
       "safe_to_autoapply": true,
-      "explanation": "Replaced wildcard CORS origin with ALLOWED_CORS_ORIGIN environment variable. (Deterministic analysis only.)",
+      "explanation": "Parameterized f-string SQL query and updated execution site. (Deterministic analysis only.)",
       "validation_gate": {
         "gate_1_parses": {
           "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+          "detail": "File parsed and compiled cleanly with Python AST and py_compile."
         },
         "gate_2_finding_cleared": {
           "status": "passed",
-          "detail": "Finding CORS-001 cleared; no new security findings introduced."
+          "detail": "Finding SQLI-001 cleared; no new security findings introduced."
         },
         "gate_3_minimal_diff": {
           "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
+          "detail": "Minimal diff verified: 5 lines changed (limit 30)."
         },
         "gate_4_tests": {
           "status": "skipped",
@@ -70,25 +70,25 @@
       }
     },
     {
-      "rule_id": "CRYPTO-002",
-      "file": "server.js",
-      "line": 44,
-      "diff_file": "CRYPTO-002_server_js_L44.diff",
+      "rule_id": "XSS-002",
+      "file": "app.py",
+      "line": 28,
+      "diff_file": "XSS-002_app_py_L28.diff",
       "patch_valid": true,
-      "safe_to_autoapply": false,
-      "explanation": "Replaced insecure legacy DES/RC4/ECB cipher with authenticated AES-256-GCM. (Deterministic analysis only.)",
+      "safe_to_autoapply": true,
+      "explanation": "Replaced raw f-string HTML concatenation with markupsafe.escape() sanitization. (Deterministic analysis only.)",
       "validation_gate": {
         "gate_1_parses": {
           "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+          "detail": "File parsed and compiled cleanly with Python AST and py_compile."
         },
         "gate_2_finding_cleared": {
           "status": "passed",
-          "detail": "Finding CRYPTO-002 cleared; no new security findings introduced."
+          "detail": "Finding XSS-002 cleared; no new security findings introduced."
         },
         "gate_3_minimal_diff": {
           "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
+          "detail": "Minimal diff verified: 3 lines changed (limit 30)."
         },
         "gate_4_tests": {
           "status": "skipped",
@@ -103,223 +103,25 @@
       }
     },
     {
-      "rule_id": "CRYPTO-003",
-      "file": "server.js",
-      "line": 52,
-      "diff_file": "CRYPTO-003_server_js_L52.diff",
+      "rule_id": "AUTH-002",
+      "file": "app.py",
+      "line": 72,
+      "diff_file": "AUTH-002_app_py_L72.diff",
       "patch_valid": true,
       "safe_to_autoapply": true,
-      "explanation": "Replaced predictable Math.random() with cryptographically secure crypto.randomBytes(). (Deterministic analysis only.)",
+      "explanation": "Replaced weak MD5 password hash with salted bcrypt.hashpw(). (Deterministic analysis only.)",
       "validation_gate": {
         "gate_1_parses": {
           "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
+          "detail": "File parsed and compiled cleanly with Python AST and py_compile."
         },
         "gate_2_finding_cleared": {
           "status": "passed",
-          "detail": "Finding CRYPTO-003 cleared; no new security findings introduced."
+          "detail": "Finding AUTH-002 cleared; no new security findings introduced."
         },
         "gate_3_minimal_diff": {
           "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "JWT-001",
-      "file": "server.js",
-      "line": 79,
-      "diff_file": "JWT-001_server_js_L79.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Replaced insecure algorithm 'none' with 'HS256' to ensure token integrity. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding JWT-001 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "CONFIG-001",
-      "file": "server.js",
-      "line": 118,
-      "diff_file": "CONFIG-001_server_js_L118.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Defaulted Express environment setting to process.env.NODE_ENV or 'production'. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding CONFIG-001 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "CONFIG-002",
-      "file": "server.js",
-      "line": 70,
-      "diff_file": "CONFIG-002_server_js_L70.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Enforced httpOnly: true, secure: true, and sameSite: 'lax' on Express cookie. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding CONFIG-002 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "XXE-001",
-      "file": "server.js",
-      "line": 88,
-      "diff_file": "XXE-001_server_js_L88.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Disabled XML entity expansion (noent: false) to prevent XXE injection. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding XXE-001 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "SSTI-001",
-      "file": "server.js",
-      "line": 95,
-      "diff_file": "SSTI-001_server_js_L95.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Bound dynamic input as an escaped EJS context variable rather than compiling untrusted template code. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding SSTI-001 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 2 lines changed (limit 30)."
-        },
-        "gate_4_tests": {
-          "status": "skipped",
-          "detail": "No test suite detected in target project."
-        },
-        "gate_5_exploit": {
-          "status": "skipped",
-          "detail": "Dynamic exploit verification agent not configured for this scan run."
-        },
-        "patch_valid": true,
-        "summary": "Patch passed all applicable validation gates."
-      }
-    },
-    {
-      "rule_id": "ZIPSLIP-001",
-      "file": "server.js",
-      "line": 104,
-      "diff_file": "ZIPSLIP-001_server_js_L104.diff",
-      "patch_valid": true,
-      "safe_to_autoapply": true,
-      "explanation": "Added entry target verification using path.resolve() before archive extraction. (Deterministic analysis only.)",
-      "validation_gate": {
-        "gate_1_parses": {
-          "status": "passed",
-          "detail": "File parsed cleanly with Tree-sitter javascript grammar."
-        },
-        "gate_2_finding_cleared": {
-          "status": "passed",
-          "detail": "Finding ZIPSLIP-001 cleared; no new security findings introduced."
-        },
-        "gate_3_minimal_diff": {
-          "status": "passed",
-          "detail": "Minimal diff verified: 11 lines changed (limit 60)."
+          "detail": "Minimal diff verified: 3 lines changed (limit 30)."
         },
         "gate_4_tests": {
           "status": "skipped",

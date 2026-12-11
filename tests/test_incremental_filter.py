@@ -54,7 +54,7 @@ def _make_candidate(file: str, rule_id: str = "SQLI-001", line: int = 1) -> Cand
 
 def _make_cache(repo_path: str, last_commit: str, findings_by_file: dict) -> dict:
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "repo_path": repo_path,
         "last_commit": last_commit,
         "scanned_at": "2026-01-01T00:00:00+00:00",

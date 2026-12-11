@@ -37,7 +37,16 @@ LANGUAGE_BY_EXTENSION = {
 }
 
 # Files/dirs we never want to walk into.
-IGNORED_DIR_NAMES = {".git", "venv", "__pycache__", "node_modules", ".venv", "sandbox"}
+IGNORED_DIR_NAMES = {
+    ".git",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    ".venv",
+    "sandbox",
+    ".analyst_cache",
+}
+IGNORED_EXTENSIONS = {".orig"}
 
 
 @dataclass
@@ -147,7 +156,9 @@ def ingest_repo(
 
     paths = [
         fp for fp in sorted(root.rglob("*"))
-        if fp.is_file() and not any(part in IGNORED_DIR_NAMES for part in fp.parts)
+        if fp.is_file()
+        and not any(part in IGNORED_DIR_NAMES for part in fp.parts)
+        and fp.suffix.lower() not in IGNORED_EXTENSIONS
     ]
 
     def _ingest_chunk(chunk):

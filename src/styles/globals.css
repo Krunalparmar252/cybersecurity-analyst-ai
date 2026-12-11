@@ -1,0 +1,218 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-geist-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-geist-mono: 'Geist Mono', monospace;
+  --font-instrument-serif: 'Instrument Serif', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Tabular figures for telemetry, timers, counters, line numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hairline borders */
+.border-hairline {
+  border-width: 1px;
+  border-color: var(--line);
+}
+
+.border-hairline-t {
+  border-top-width: 1px;
+  border-top-color: var(--line);
+}
+
+.border-hairline-b {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--line);
+}
+
+.border-hairline-l {
+  border-left-width: 1px;
+  border-left-color: var(--line);
+}
+
+.border-hairline-r {
+  border-right-width: 1px;
+  border-right-color: var(--line);
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Code and diff viewers scroll horizontally inside their own container only */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Focus styles for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--signal);
+  color: var(--bg-canvas);
+}
+
+/* Translucent glass card surface */
+.glass-card {
+  position: relative;
+  background: var(--card-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px rgba(47, 212, 164, 0.12), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+@layer components {
+  .bg-surface.border.border-line.rounded-lg,
+  .bg-surface.border.border-line.rounded-xl {
+    background-color: var(--card-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .bg-surface.border.border-line.rounded-lg:hover,
+  .bg-surface.border.border-line.rounded-xl:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 1px rgba(47, 212, 164, 0.12), 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Aurora drift animations (transform-only for GPU compositing) */
+@keyframes aurora-drift-primary {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, 18px, 0px) scale(1.04);
+  }
+}
+
+@keyframes aurora-drift-secondary {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 22px, 0px) scale(1.03);
+  }
+}
+
+@keyframes aurora-drift-tertiary {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0px) scale(0.97);
+  }
+}
+
+.aurora-blob-1 {
+  animation: aurora-drift-primary 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-2 {
+  animation: aurora-drift-secondary 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-3 {
+  animation: aurora-drift-tertiary 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob-1,
+  .aurora-blob-2,
+  .aurora-blob-3 {
+    animation: none !important;
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
